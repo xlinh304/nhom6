@@ -1,0 +1,278 @@
+﻿@model nhom6.Models.Payment
+@using nhom6.Models
+@{
+    ViewData["Title"] = $"Chi Tiết Thanh Toán #{Model.PaymentId}";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-receipt"></i> Chi Tiết Thanh Toán #@Model.PaymentId
+        </h2>
+        <div>
+            <a asp-controller="Booking" asp-action="Details" asp-route-id="@Model.BookingId"
+               class="btn btn-outline-primary">
+                <i class="bi bi-journal-bookmark"></i> Xem Booking
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Thông tin thanh toán -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-cash-coin"></i> Thông Tin Thanh Toán
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Trạng thái</h6>
+                            <h4>
+                                <span class="badge bg-@GetStatusColor(Model.Status) fs-5">
+                                    @GetStatusText(Model.Status)
+                                </span>
+                            </h4>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Loại thanh toán</h6>
+                            <h5>
+                                <span class="badge bg-@GetTypeColor(Model.PaymentType)">
+                                    @GetTypeText(Model.PaymentType)
+                                </span>
+                            </h5>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Số tiền</h6>
+                            <h2 class="@(Model.PaymentType == PaymentType.Refund ? "text-danger" : "text-success")">
+                                @(Model.PaymentType == PaymentType.Refund ? "-" : "")@Model.Amount.ToString("N0") đ
+                            </h2>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Phương thức</h6>
+                            <h4>
+                                <i class="bi bi-@GetMethodIcon(Model.PaymentMethod) text-primary"></i>
+                                @GetMethodText(Model.PaymentMethod)
+                            </h4>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Mã giao dịch</h6>
+                            <p class="fw-bold">
+                                <i class="bi bi-upc-scan"></i>
+                                @(Model.TransactionId ?? "Không có")
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Ngày thanh toán</h6>
+                            <p class="fw-bold">
+                                <i class="bi bi-calendar-check"></i>
+                                @Model.PaymentDate.ToString("dd/MM/yyyy HH:mm:ss")
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Người thanh toán</h6>
+                            <p class="fw-bold">
+                                <i class="bi bi-person"></i>
+                                @(Model.PaidBy ?? Model.Booking?.Customer?.FullName ?? "Không xác định")
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Nhân viên nhận tiền</h6>
+                            <p class="fw-bold">
+                                <i class="bi bi-person-badge"></i>
+                                @(Model.ReceivedByUser?.FullName ?? "Không xác định")
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <hr />
+                        <div class="mb-3">
+                            <h6 class="text-muted">Ghi chú</h6>
+                            <div class="alert alert-info">
+                                <i class="bi bi-chat-text"></i> @Model.Notes
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Thông tin Booking -->
+            @if (Model.Booking != null)
+            {
+                <div class="card shadow-sm mb-4 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-journal-bookmark"></i> Booking #@Model.BookingId
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong>Khách hàng:</strong><br />
+                            <i class="bi bi-person-circle"></i> @Model.Booking.Customer?.FullName
+                        </div>
+                        <div class="mb-2">
+                            <strong>Phòng:</strong><br />
+                            <i class="bi bi-door-open"></i> @Model.Booking.Room?.RoomNumber
+                            - @Model.Booking.Room?.RoomType?.TypeName
+                        </div>
+                        <div class="mb-2">
+                            <strong>Thời gian:</strong><br />
+                            <i class="bi bi-calendar"></i>
+                            @Model.Booking.CheckInDate.ToString("dd/MM/yyyy")
+                            → @Model.Booking.CheckOutDate.ToString("dd/MM/yyyy")
+                        </div>
+                        <hr />
+                        <div class="mb-2">
+                            <strong>Tổng tiền booking:</strong>
+                            <span class="float-end fw-bold">@Model.Booking.TotalPrice.ToString("N0") đ</span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Đã đặt cọc:</strong>
+                            <span class="float-end text-success">@Model.Booking.DepositAmount.ToString("N0") đ</span>
+                        </div>
+                        <div class="mb-0">
+                            <strong>Còn phải trả:</strong>
+                            <span class="float-end text-danger fw-bold">@Model.Booking.RemainingAmount.ToString("N0") đ</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Hành động -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear"></i> Hành Động
+                    </h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+                    @if (Model.Status == PaymentStatus.Pending)
+                    {
+                        <button type="button" class="btn btn-success update-status-btn"
+                                data-id="@Model.PaymentId" data-status="Completed">
+                            <i class="bi bi-check-circle"></i> Xác Nhận Đã Thanh Toán
+                        </button>
+
+                        <button type="button" class="btn btn-danger update-status-btn"
+                                data-id="@Model.PaymentId" data-status="Failed">
+                            <i class="bi bi-x-circle"></i> Đánh Dấu Thất Bại
+                        </button>
+                    }
+
+                    <a asp-action="ByBooking" asp-route-id="@Model.BookingId" class="btn btn-outline-info">
+                        <i class="bi bi-list-ul"></i> Xem Tất Cả Thanh Toán
+                    </a>
+
+                    <a asp-action="Create" asp-route-bookingId="@Model.BookingId" class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle"></i> Thêm Thanh Toán Mới
+                    </a>
+
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                        <i class="bi bi-printer"></i> In Biên Lai
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.update-status-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const status = this.dataset.status;
+
+                if (!confirm(`Cập nhật trạng thái thành "${status}"?`)) return;
+
+                const response = await fetch(`@Url.Action("UpdateStatus")?id=${id}&status=${status}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                alert(result.message);
+                if (result.success) location.reload();
+            });
+        });
+    </script>
+}
+
+@functions {
+    string GetStatusColor(PaymentStatus status) => status switch
+    {
+        PaymentStatus.Pending => "warning",
+        PaymentStatus.Completed => "success",
+        PaymentStatus.Failed => "danger",
+        PaymentStatus.Refunded => "info",
+        PaymentStatus.PartialRefund => "secondary",
+        _ => "light"
+    };
+
+    string GetStatusText(PaymentStatus status) => status switch
+    {
+        PaymentStatus.Pending => "Chờ xử lý",
+        PaymentStatus.Completed => "Đã thanh toán",
+        PaymentStatus.Failed => "Thất bại",
+        PaymentStatus.Refunded => "Đã hoàn tiền",
+        PaymentStatus.PartialRefund => "Hoàn một phần",
+        _ => status.ToString()
+    };
+
+    string GetTypeColor(PaymentType type) => type switch
+    {
+        PaymentType.Deposit => "info",
+        PaymentType.FullPayment => "success",
+        PaymentType.PartialPayment => "primary",
+        PaymentType.Refund => "danger",
+        PaymentType.Penalty => "warning",
+        _ => "secondary"
+    };
+
+    string GetTypeText(PaymentType type) => type switch
+    {
+        PaymentType.Deposit => "Đặt cọc",
+        PaymentType.FullPayment => "Thanh toán đầy đủ",
+        PaymentType.PartialPayment => "Thanh toán một phần",
+        PaymentType.Refund => "Hoàn tiền",
+        PaymentType.Penalty => "Phạt",
+        _ => type.ToString()
+    };
+
+    string GetMethodIcon(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Cash => "cash-stack",
+        PaymentMethod.CreditCard => "credit-card",
+        PaymentMethod.BankTransfer => "bank",
+        PaymentMethod.Momo => "phone",
+        PaymentMethod.VNPay => "wallet2",
+        _ => "currency-dollar"
+    };
+
+    string GetMethodText(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Cash => "Tiền mặt",
+        PaymentMethod.CreditCard => "Thẻ tín dụng",
+        PaymentMethod.BankTransfer => "Chuyển khoản ngân hàng",
+        PaymentMethod.Momo => "Ví Momo",
+        PaymentMethod.VNPay => "VNPay",
+        _ => "Khác"
+    };
+}

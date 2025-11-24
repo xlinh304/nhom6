@@ -39,13 +39,27 @@ namespace nhom6.Services
             return roomType;
         }
 
+        // ✅ FIX: Update RoomType - Copy values to tracked entity
         public async Task<bool> UpdateRoomTypeAsync(RoomType roomType)
         {
+            // Load entity đang được track từ DB
             var existing = await _roomTypeRepository.GetByIdAsync(roomType.RoomTypeId);
             if (existing == null)
                 return false;
 
-            _roomTypeRepository.Update(roomType);
+            // Cập nhật từng thuộc tính vào entity đã được track
+            existing.TypeName = roomType.TypeName;
+            existing.Description = roomType.Description;
+            existing.BasePrice = roomType.BasePrice;
+            existing.Capacity = roomType.Capacity;
+            existing.BedType = roomType.BedType;
+            existing.RoomSize = roomType.RoomSize;
+            existing.Amenities = roomType.Amenities;
+            existing.PrimaryImageUrl = roomType.PrimaryImageUrl;
+            existing.IsActive = roomType.IsActive;
+            // Giữ nguyên CreatedAt
+
+            // EF tự động detect changes trên entity đã track
             await _roomTypeRepository.SaveChangesAsync();
             return true;
         }
@@ -110,6 +124,7 @@ namespace nhom6.Services
             return room;
         }
 
+        // ✅ ĐÚNG: Update Room - Bạn đã làm đúng rồi!
         public async Task<bool> UpdateRoomAsync(Room room)
         {
             var existing = await _roomRepository.GetByIdAsync(room.RoomId);
@@ -120,11 +135,20 @@ namespace nhom6.Services
             if (existing.RoomNumber != room.RoomNumber)
             {
                 var duplicate = await _roomRepository.GetByRoomNumberAsync(room.RoomNumber);
-                if (duplicate != null)
+                if (duplicate != null && duplicate.RoomId != room.RoomId)
                     throw new InvalidOperationException($"Số phòng {room.RoomNumber} đã tồn tại");
             }
 
-            _roomRepository.Update(room);
+            // Cập nhật trực tiếp trên entity đã được track
+            existing.RoomNumber = room.RoomNumber;
+            existing.FloorNumber = room.FloorNumber;
+            existing.RoomTypeId = room.RoomTypeId;
+            existing.ViewType = room.ViewType;
+            existing.Status = room.Status;
+            existing.Notes = room.Notes;
+            // Giữ nguyên CreatedAt
+
+            // EF tự động detect changes, không cần gọi Update()
             await _roomRepository.SaveChangesAsync();
             return true;
         }
@@ -151,7 +175,7 @@ namespace nhom6.Services
                 return false;
 
             room.Status = status;
-            _roomRepository.Update(room);
+            // Không cần gọi Update() vì entity đã được track
             await _roomRepository.SaveChangesAsync();
             return true;
         }

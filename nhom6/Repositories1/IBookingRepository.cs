@@ -14,5 +14,6 @@ namespace nhom6.Repositories1
         Task<IEnumerable<Booking>> GetUpcomingBookingsAsync(int days = 7);
         Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate);
         Task<int> GetBookingCountByStatusAsync(BookingStatus status);
+        Task<IEnumerable<Booking>> GetAllWithDetailsAsync();
     }
 }

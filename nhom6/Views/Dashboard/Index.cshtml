@@ -1,0 +1,253 @@
+﻿@model nhom6.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+            <p class="text-muted">Tổng quan hệ thống quản lý khách sạn</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Total Rooms -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Tổng số phòng</h6>
+                            <h3 class="mb-0">@Model.TotalRooms</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded p-3">
+                            <i class="bi bi-door-closed text-primary fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Rooms -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Phòng trống</h6>
+                            <h3 class="mb-0 text-success">@Model.AvailableRooms</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded p-3">
+                            <i class="bi bi-check-circle text-success fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupied Rooms -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Đang sử dụng</h6>
+                            <h3 class="mb-0 text-warning">@Model.OccupiedRooms</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded p-3">
+                            <i class="bi bi-people text-warning fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Bookings -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Chờ xác nhận</h6>
+                            <h3 class="mb-0 text-info">@Model.PendingBookings</h3>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded p-3">
+                            <i class="bi bi-clock-history text-info fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Statistics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Doanh thu hôm nay</h6>
+                    <h4 class="text-primary mb-0">@Model.TodayRevenue.ToString("N0") VNĐ</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Doanh thu tháng này</h6>
+                    <h4 class="text-success mb-0">@Model.MonthRevenue.ToString("N0") VNĐ</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Doanh thu năm nay</h6>
+                    <h4 class="text-info mb-0">@Model.YearRevenue.ToString("N0") VNĐ</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Activities -->
+    <div class="row g-3 mb-4">
+        <!-- Check-ins Today -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0"><i class="bi bi-calendar-check text-success"></i> Check-in hôm nay (@Model.TodayCheckIns)</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UpcomingCheckIns.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var booking in Model.UpcomingCheckIns.Take(5))
+                            {
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">Phòng @booking.Room.RoomNumber</h6>
+                                            <small class="text-muted">@booking.Customer.FullName</small>
+                                        </div>
+                                        <span class="badge bg-success">@booking.CheckInDate.ToString("HH:mm")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">Không có check-in hôm nay</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Check-outs Today -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0"><i class="bi bi-calendar-x text-danger"></i> Check-out hôm nay (@Model.TodayCheckOuts)</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UpcomingCheckOuts.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var booking in Model.UpcomingCheckOuts.Take(5))
+                            {
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">Phòng @booking.Room.RoomNumber</h6>
+                                            <small class="text-muted">@booking.Customer.FullName</small>
+                                        </div>
+                                        <span class="badge bg-danger">@booking.CheckOutDate.ToString("HH:mm")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">Không có check-out hôm nay</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Đặt phòng sắp tới</h5>
+                        <a asp-controller="Booking" asp-action="Index" class="btn btn-sm btn-primary">Xem tất cả</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentBookings.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Mã booking</th>
+                                        <th>Khách hàng</th>
+                                        <th>Phòng</th>
+                                        <th>Check-in</th>
+                                        <th>Check-out</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var booking in Model.RecentBookings.Take(10))
+                                    {
+                                        <tr>
+                                            <td>#@booking.BookingId</td>
+                                            <td>@booking.Customer.FullName</td>
+                                            <td>@booking.Room.RoomNumber</td>
+                                            <td>@booking.CheckInDate.ToString("dd/MM/yyyy")</td>
+                                            <td>@booking.CheckOutDate.ToString("dd/MM/yyyy")</td>
+                                            <td>@booking.TotalPrice.ToString("N0") VNĐ</td>
+                                            <td>
+                                                @switch (booking.Status)
+                                                {
+                                                    case nhom6.Models.BookingStatus.Pending:
+                                                        <span class="badge bg-warning">Chờ xác nhận</span>
+                                                        break;
+                                                    case nhom6.Models.BookingStatus.Confirmed:
+                                                        <span class="badge bg-info">Đã xác nhận</span>
+                                                        break;
+                                                    case nhom6.Models.BookingStatus.CheckedIn:
+                                                        <span class="badge bg-success">Đã check-in</span>
+                                                        break;
+                                                    case nhom6.Models.BookingStatus.CheckedOut:
+                                                        <span class="badge bg-secondary">Đã check-out</span>
+                                                        break;
+                                                    case nhom6.Models.BookingStatus.Cancelled:
+                                                        <span class="badge bg-danger">Đã hủy</span>
+                                                        break;
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">Chưa có đặt phòng nào</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">

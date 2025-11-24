@@ -1,0 +1,95 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@* File: Views/Home/About.cshtml *@
+@{
+    ViewData["Title"] = "Giới thiệu";
+    Layout = "_CustomerLayout"; // Giả định layout chính
+}
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4 text-primary">Về Chúng Tôi</h1>
+                <p class="lead text-muted">
+                    Khách sạn Grand Hotel là điểm đến lý tưởng cho những ai tìm kiếm sự sang trọng, tiện nghi và trải nghiệm nghỉ dưỡng đẳng cấp. Chúng tôi cam kết mang đến dịch vụ hoàn hảo và những kỷ niệm khó quên cho mọi du khách.
+                </p>
+                <p class="text-secondary">
+                    Được thành lập vào năm 2020, chúng tôi tự hào là một trong những khách sạn hàng đầu trong khu vực, sở hữu kiến trúc độc đáo và vị trí đắc địa.
+                </p>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <div class="about-image-container">
+                    <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?q=80&w=1480&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                         alt="Hình ảnh khách sạn" class="img-fluid rounded shadow-lg">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Tầm Nhìn & Giá Trị Cốt Lõi</h2>
+        </div>
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="icon-box p-4 border rounded shadow-sm h-100">
+                    <i class="bi bi-eye-fill display-5 text-warning mb-3"></i>
+                    <h5 class="fw-bold">Tầm Nhìn</h5>
+                    <p class="text-muted small">Trở thành chuỗi khách sạn được yêu thích nhất, dẫn đầu về trải nghiệm khách hàng xuất sắc và bền vững.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="icon-box p-4 border rounded shadow-sm h-100">
+                    <i class="bi bi-hand-thumbs-up-fill display-5 text-success mb-3"></i>
+                    <h5 class="fw-bold">Chất Lượng</h5>
+                    <p class="text-muted small">Cam kết mang lại chất lượng dịch vụ 5 sao, từ phòng nghỉ, ẩm thực đến các tiện ích đi kèm.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="icon-box p-4 border rounded shadow-sm h-100">
+                    <i class="bi bi-people-fill display-5 text-info mb-3"></i>
+                    <h5 class="fw-bold">Sự Tận Tâm</h5>
+                    <p class="text-muted small">Đội ngũ nhân viên chuyên nghiệp, thân thiện, luôn sẵn sàng phục vụ với sự tận tâm cao nhất.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 cta-section text-center text-white">
+    <div class="container">
+        <h3 class="fw-bold mb-3">Khám phá phòng nghỉ của chúng tôi</h3>
+        <p class="lead mb-4">Hãy đặt phòng ngay để trải nghiệm sự khác biệt.</p>
+        <a asp-controller="Rooms" asp-action="Index" class="btn btn-light btn-lg px-5">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Xem Phòng
+        </a>
+    </div>
+</section>
+
+<style>
+    .about-image-container {
+        max-height: 400px;
+        overflow: hidden;
+    }
+
+        .about-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .icon-box:hover {
+        border-color: #667eea !important;
+        transform: translateY(-5px);
+        transition: transform 0.3s;
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
+

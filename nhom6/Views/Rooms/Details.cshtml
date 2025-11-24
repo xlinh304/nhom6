@@ -1,0 +1,538 @@
+﻿@model nhom6.Models.RoomType
+@{
+    ViewData["Title"] = Model.TypeName;
+    Layout = "_CustomerLayout";
+}
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Rooms" asp-action="Index">Phòng</a></li>
+            <li class="breadcrumb-item active">@Model.TypeName</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Left Column - Images & Info -->
+        <div class="col-lg-8">
+            <!-- Image Gallery -->
+            <div class="image-gallery-section mb-4">
+                @if (Model.RoomImages != null && Model.RoomImages.Any())
+                {
+                    <!-- Main Image -->
+                    <div class="main-image-container mb-3 position-relative">
+                        <img id="mainImage"
+                             src="@(Model.RoomImages.FirstOrDefault(i => i.IsPrimary)?.ImageUrl ?? Model.RoomImages.First().ImageUrl ?? "/images/room-placeholder.jpg")"
+                             class="img-fluid rounded-3 shadow-lg main-display-image"
+                             alt="@Model.TypeName"
+                             onerror="this.src='/images/room-placeholder.jpg'" />
+
+                        <!-- Image Counter Badge -->
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-dark bg-opacity-75 px-3 py-2">
+                                <i class="bi bi-images me-1"></i>
+                                <span id="currentImageIndex">1</span>/@Model.RoomImages.Count() ảnh
+                            </span>
+                        </div>
+
+                        <!-- Navigation Arrows -->
+                        @if (Model.RoomImages.Count() > 1)
+                        {
+                            <button class="btn btn-light btn-image-nav btn-prev" id="prevImage">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <button class="btn btn-light btn-image-nav btn-next" id="nextImage">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Thumbnail Gallery -->
+                    <div class="thumbnail-gallery">
+                        <div class="row g-2" id="thumbnailContainer">
+                            @{
+                                int imageIndex = 0;
+                            }
+                            @foreach (var image in Model.RoomImages.OrderBy(i => i.DisplayOrder))
+                            {
+                                <div class="col-3 col-md-2">
+                                    <img src="@image.ImageUrl"
+                                         class="img-fluid rounded thumbnail-image @(imageIndex == 0 ? "active" : "")"
+                                         data-index="@imageIndex"
+                                         data-full-url="@image.ImageUrl"
+                                         alt="@(image.Caption ?? Model.TypeName)"
+                                         onerror="this.src='/images/room-placeholder.jpg'"
+                                         style="cursor: pointer; height: 80px; object-fit: cover; width: 100%;" />
+                                </div>
+                                imageIndex++;
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <!-- Fallback if no images -->
+                    <div class="main-image-container mb-3">
+                        <img src="@(Model.PrimaryImageUrl ?? "/images/room-placeholder.jpg")"
+                             class="img-fluid rounded-3 shadow-lg main-display-image"
+                             alt="@Model.TypeName"
+                             onerror="this.src='/images/room-placeholder.jpg'" />
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Chưa có thư viện ảnh cho loại phòng này
+                    </div>
+                }
+            </div>
+
+            <!-- Room Description -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h3 class="card-title mb-3">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Về loại phòng này
+                    </h3>
+                    <p class="card-text text-muted" style="line-height: 1.8;">
+                        @(Model.Description ?? "Phòng được thiết kế hiện đại, tiện nghi đầy đủ, mang đến trải nghiệm nghỉ dưỡng tuyệt vời.")
+                    </p>
+                </div>
+            </div>
+
+            <!-- Room Information -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="bi bi-layout-text-window text-primary me-2"></i>
+                        Thông tin phòng
+                    </h3>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="info-card text-center p-4 bg-light rounded-3 h-100">
+                                <i class="bi bi-people-fill text-primary fs-1 mb-2"></i>
+                                <h5 class="fw-bold mb-1">@Model.Capacity người</h5>
+                                <small class="text-muted">Sức chứa tối đa</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-card text-center p-4 bg-light rounded-3 h-100">
+                                <i class="bi bi-rulers text-success fs-1 mb-2"></i>
+                                <h5 class="fw-bold mb-1">@(Model.RoomSize?.ToString("0.0") ?? "N/A") m²</h5>
+                                <small class="text-muted">Diện tích phòng</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-card text-center p-4 bg-light rounded-3 h-100">
+                                <i class="bi bi-moon-stars-fill text-warning fs-1 mb-2"></i>
+                                <h5 class="fw-bold mb-1">@(Model.BedType ?? "Standard")</h5>
+                                <small class="text-muted">Loại giường</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amenities -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h3 class="card-title mb-3">
+                        <i class="bi bi-star text-primary me-2"></i>
+                        Tiện nghi
+                    </h3>
+                    <div class="row g-3">
+                        @if (!string.IsNullOrEmpty(Model.Amenities))
+                        {
+                            @foreach (var amenity in Model.Amenities.Split(',').Select(a => a.Trim()))
+                            {
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center p-2">
+                                        <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                                        <span>@amenity</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="col-12">
+                                <p class="text-muted mb-0">Thông tin tiện nghi đang được cập nhật</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Rooms -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title mb-3">
+                        <i class="bi bi-door-closed text-primary me-2"></i>
+                        Phòng có sẵn
+                    </h3>
+                    @{
+                        var availableRooms = Model.Rooms.Where(r => r.Status == nhom6.Models.RoomStatus.Available).ToList();
+                    }
+                    <p class="text-muted mb-3">
+                        Hiện có <strong class="text-success">@availableRooms.Count</strong> phòng loại này đang trống
+                    </p>
+
+                    @if (availableRooms.Any())
+                    {
+                        <div class="row g-2">
+                            @foreach (var room in availableRooms.Take(12))
+                            {
+                                <div class="col-6 col-md-3">
+                                    <div class="badge bg-success w-100 p-2 fs-6">
+                                        <i class="bi bi-door-open me-1"></i>Phòng @room.RoomNumber
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        @if (availableRooms.Count > 12)
+                        {
+                            <p class="text-muted mt-2 mb-0">
+                                <small>... và @(availableRooms.Count - 12) phòng khác</small>
+                            </p>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Hiện tại không có phòng trống. Vui lòng kiểm tra lại sau.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Booking Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-lg sticky-top" style="top: 20px;">
+                <div class="card-body p-4">
+                    <!-- Price -->
+                    <div class="text-center mb-4 pb-3 border-bottom">
+                        <h2 class="text-primary mb-1 fw-bold">@Model.BasePrice.ToString("N0") VNĐ</h2>
+                        <small class="text-muted">/ mỗi đêm</small>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <form id="bookingForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-calendar-check me-1"></i>
+                                Ngày nhận phòng
+                            </label>
+                            <input type="date"
+                                   id="checkInDate"
+                                   class="form-control form-control-lg"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-calendar-x me-1"></i>
+                                Ngày trả phòng
+                            </label>
+                            <input type="date"
+                                   id="checkOutDate"
+                                   class="form-control form-control-lg"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-people me-1"></i>
+                                Số khách
+                            </label>
+                            <select id="numberOfGuests" class="form-select form-select-lg">
+                                @for (int i = 1; i <= Model.Capacity; i++)
+                                {
+                                    <option value="@i">@i người</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Price Breakdown -->
+                        <div id="priceBreakdown" class="mb-3 p-3 bg-light rounded-3 d-none">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Số đêm:</span>
+                                <strong id="nights">-</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Giá mỗi đêm:</span>
+                                <strong>@Model.BasePrice.ToString("N0") VNĐ</strong>
+                            </div>
+                            <hr class="my-2" />
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>Tổng cộng:</strong>
+                                <h4 class="text-primary mb-0" id="totalPrice">-</h4>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <button type="button"
+                                id="checkAvailabilityBtn"
+                                class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="bi bi-search me-2"></i>Kiểm tra phòng trống
+                        </button>
+
+                        <button type="button"
+                                id="bookNowBtn"
+                                class="btn btn-success btn-lg w-100 d-none">
+                            <i class="bi bi-calendar-check me-2"></i>Đặt phòng ngay
+                        </button>
+
+                        <!-- Availability Message -->
+                        <div id="availabilityMessage" class="alert d-none mt-3"></div>
+                    </form>
+
+                    <!-- Security Note -->
+                    <hr class="my-3" />
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Đặt phòng an toàn & bảo mật
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Main Image */
+    .main-display-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+    .main-image-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    /* Navigation Arrows */
+    .btn-image-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.8;
+        transition: all 0.3s;
+        z-index: 10;
+    }
+
+        .btn-image-nav:hover {
+            opacity: 1;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+    .btn-prev {
+        left: 20px;
+    }
+
+    .btn-next {
+        right: 20px;
+    }
+
+    /* Thumbnail Gallery */
+    .thumbnail-image {
+        transition: all 0.3s;
+        border: 3px solid transparent;
+        opacity: 0.7;
+    }
+
+        .thumbnail-image:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .thumbnail-image.active {
+            border-color: #667eea;
+            opacity: 1;
+        }
+
+    /* Info Cards */
+    .info-card {
+        transition: transform 0.3s;
+    }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+    /* Buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border: none;
+    }
+
+        .btn-primary:hover,
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        const roomTypeId = @Model.RoomTypeId;
+        const basePrice = @Model.BasePrice;
+        let currentImageIndex = 0;
+        const images = @Html.Raw(Json.Serialize(Model.RoomImages?.Select(i => i.ImageUrl).ToList() ?? new List<string>()));
+
+        // ==================== IMAGE GALLERY ====================
+        if (images.length > 0) {
+            // Thumbnail click
+            $('.thumbnail-image').click(function() {
+                currentImageIndex = parseInt($(this).data('index'));
+                updateMainImage();
+            });
+
+            // Navigation arrows
+            $('#prevImage').click(function() {
+                currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+                updateMainImage();
+            });
+
+            $('#nextImage').click(function() {
+                currentImageIndex = (currentImageIndex + 1) % images.length;
+                updateMainImage();
+            });
+
+            // Keyboard navigation
+            $(document).keydown(function(e) {
+                if (e.keyCode === 37) { // Left arrow
+                    $('#prevImage').click();
+                }
+                if (e.keyCode === 39) { // Right arrow
+                    $('#nextImage').click();
+                }
+            });
+
+            function updateMainImage() {
+                $('#mainImage').fadeOut(200, function() {
+                    $(this).attr('src', images[currentImageIndex]).fadeIn(200);
+                });
+
+                $('#currentImageIndex').text(currentImageIndex + 1);
+
+                $('.thumbnail-image').removeClass('active');
+                $(`.thumbnail-image[data-index="${currentImageIndex}"]`).addClass('active');
+            }
+        }
+
+        // ==================== DATE PICKER ====================
+        const today = new Date().toISOString().split('T')[0];
+        $('#checkInDate').attr('min', today);
+        $('#checkOutDate').attr('min', today);
+
+        $('#checkInDate, #checkOutDate').on('change', function() {
+            calculatePrice();
+        });
+
+        function calculatePrice() {
+            const checkIn = new Date($('#checkInDate').val());
+            const checkOut = new Date($('#checkOutDate').val());
+
+            if (checkIn && checkOut && checkOut > checkIn) {
+                const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+                const total = nights * basePrice;
+
+                $('#nights').text(nights + ' đêm');
+                $('#totalPrice').text(total.toLocaleString('vi-VN') + ' VNĐ');
+                $('#priceBreakdown').removeClass('d-none');
+            } else {
+                $('#priceBreakdown').addClass('d-none');
+            }
+        }
+
+        // ==================== CHECK AVAILABILITY ====================
+        $('#checkAvailabilityBtn').click(function() {
+            const checkIn = $('#checkInDate').val();
+            const checkOut = $('#checkOutDate').val();
+
+            if (!checkIn || !checkOut) {
+                showMessage('Vui lòng chọn ngày nhận và trả phòng', 'warning');
+                return;
+            }
+
+            if (new Date(checkOut) <= new Date(checkIn)) {
+                showMessage('Ngày trả phòng phải sau ngày nhận phòng', 'danger');
+                return;
+            }
+
+            // Show loading
+            $(this).html('<span class="spinner-border spinner-border-sm me-2"></span>Đang kiểm tra...');
+
+            $.post('/Rooms/CheckAvailability', {
+                roomTypeId: roomTypeId,
+                checkIn: checkIn,
+                checkOut: checkOut
+            }, function(data) {
+                $('#checkAvailabilityBtn').html('<i class="bi bi-search me-2"></i>Kiểm tra phòng trống');
+
+                if (data.success && data.availableRooms > 0) {
+                    showMessage(
+                        `<i class="bi bi-check-circle-fill me-2"></i>Tuyệt vời! Có <strong>${data.availableRooms}</strong> phòng trống.<br>` +
+                        `Tổng tiền: <strong>${data.totalPrice.toLocaleString('vi-VN')} VNĐ</strong> cho ${data.nights} đêm`,
+                        'success'
+                    );
+                    $('#bookNowBtn').removeClass('d-none');
+                } else {
+                    showMessage(
+                        '<i class="bi bi-x-circle-fill me-2"></i>Rất tiếc, không còn phòng trống trong khoảng thời gian này',
+                        'danger'
+                    );
+                    $('#bookNowBtn').addClass('d-none');
+                }
+            }).fail(function() {
+                $('#checkAvailabilityBtn').html('<i class="bi bi-search me-2"></i>Kiểm tra phòng trống');
+                showMessage('Có lỗi xảy ra. Vui lòng thử lại', 'danger');
+            });
+        });
+
+        // ==================== BOOK NOW ====================
+        $('#bookNowBtn').click(function() {
+            const checkIn = $('#checkInDate').val();
+            const checkOut = $('#checkOutDate').val();
+            const guests = $('#numberOfGuests').val();
+
+            window.location.href = `/Book/Create?roomTypeId=${roomTypeId}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`;
+        });
+
+        // ==================== HELPER FUNCTION ====================
+        function showMessage(message, type) {
+            const alertDiv = $('#availabilityMessage');
+            alertDiv.removeClass('d-none alert-success alert-warning alert-danger alert-info');
+            alertDiv.addClass(`alert-${type}`);
+            alertDiv.html(message);
+
+            // Auto hide success messages after 5 seconds
+            if (type === 'success') {
+                setTimeout(function() {
+                    alertDiv.fadeOut(function() {
+                        $(this).addClass('d-none').show();
+                    });
+                }, 5000);
+            }
+        }
+    </script>
+}

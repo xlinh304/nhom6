@@ -1,0 +1,271 @@
+﻿@model IEnumerable<nhom6.Models.Payment>
+@using nhom6.Models
+@{
+    ViewData["Title"] = "Quản Lý Thanh Toán";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-cash-coin"></i> Quản Lý Thanh Toán
+        </h2>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Thêm Thanh Toán
+        </a>
+    </div>
+
+    <!-- THỐNG KÊ NHANH -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Tổng thu trong kỳ</h6>
+                    <h3>@ViewBag.TotalAmount?.ToString("N0") VNĐ</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Số giao dịch</h6>
+                    <h3>@ViewBag.TotalCount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Khoảng thời gian</h6>
+                    <h5>@ViewBag.StartDate?.ToString("dd/MM") - @ViewBag.EndDate?.ToString("dd/MM/yyyy")</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BỘ LỌC -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Từ ngày</label>
+                    <input type="date" name="startDate" class="form-control"
+                           value="@ViewBag.StartDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Đến ngày</label>
+                    <input type="date" name="endDate" class="form-control"
+                           value="@ViewBag.EndDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Trạng thái</label>
+                    <select name="status" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        @foreach (PaymentStatus s in Enum.GetValues(typeof(PaymentStatus)))
+                        {
+                            <option value="@s" selected="@(ViewBag.SelectedStatus == s)">
+                                @GetStatusText(s)
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-search"></i> Lọc
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BẢNG DANH SÁCH -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle fs-1"></i>
+                    <p class="mt-2">Không có thanh toán nào trong khoảng thời gian này</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="60px">ID</th>
+                                <th>Booking</th>
+                                <th>Khách hàng</th>
+                                <th>Loại</th>
+                                <th>Số tiền</th>
+                                <th>Phương thức</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày thanh toán</th>
+                                <th width="120px">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var payment in Model)
+                            {
+                                <tr>
+                                    <td class="text-center fw-bold">#@payment.PaymentId</td>
+
+                                    <td>
+                                        <a asp-controller="Booking" asp-action="Details" asp-route-id="@payment.BookingId">
+                                            #@payment.BookingId
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        <i class="bi bi-person"></i>
+                                        @payment.Booking?.Customer?.FullName
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-@GetTypeColor(payment.PaymentType)">
+                                            @GetTypeText(payment.PaymentType)
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <strong class="text-success">
+                                            @payment.Amount.ToString("N0") đ
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <i class="bi bi-@GetMethodIcon(payment.PaymentMethod)"></i>
+                                        @GetMethodText(payment.PaymentMethod)
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-@GetStatusColor(payment.Status)">
+                                            @GetStatusText(payment.Status)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @payment.PaymentDate.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Details" asp-route-id="@payment.PaymentId"
+                                               class="btn btn-info" title="Chi tiết">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger delete-btn"
+                                                    data-id="@payment.PaymentId" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const paymentId = this.dataset.id;
+
+                if (!confirm(`Bạn có chắc muốn xóa thanh toán #${paymentId}?`)) {
+                    return;
+                }
+
+                try {
+                    const formData = new FormData();
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                    if (token) formData.append('__RequestVerificationToken', token);
+
+                    const response = await fetch(`@Url.Action("Delete")?id=${paymentId}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    alert(result.message);
+
+                    if (result.success) {
+                        location.reload();
+                    }
+                } catch (error) {
+                    alert('Đã xảy ra lỗi!');
+                }
+            });
+        });
+    </script>
+}
+
+@functions {
+    string GetStatusColor(PaymentStatus status) => status switch
+    {
+        PaymentStatus.Pending => "warning",
+        PaymentStatus.Completed => "success",
+        PaymentStatus.Failed => "danger",
+        PaymentStatus.Refunded => "info",
+        PaymentStatus.PartialRefund => "secondary",
+        _ => "light"
+    };
+
+    string GetStatusText(PaymentStatus status) => status switch
+    {
+        PaymentStatus.Pending => "Chờ xử lý",
+        PaymentStatus.Completed => "Hoàn thành",
+        PaymentStatus.Failed => "Thất bại",
+        PaymentStatus.Refunded => "Đã hoàn tiền",
+        PaymentStatus.PartialRefund => "Hoàn một phần",
+        _ => status.ToString()
+    };
+
+    string GetTypeColor(PaymentType type) => type switch
+    {
+        PaymentType.Deposit => "info",
+        PaymentType.FullPayment => "success",
+        PaymentType.PartialPayment => "primary",
+        PaymentType.Refund => "warning",
+        PaymentType.Penalty => "danger",
+        _ => "secondary"
+    };
+
+    string GetTypeText(PaymentType type) => type switch
+    {
+        PaymentType.Deposit => "Đặt cọc",
+        PaymentType.FullPayment => "Thanh toán đủ",
+        PaymentType.PartialPayment => "Thanh toán một phần",
+        PaymentType.Refund => "Hoàn tiền",
+        PaymentType.Penalty => "Phạt",
+        _ => type.ToString()
+    };
+
+    string GetMethodText(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Cash => "Tiền mặt",
+        PaymentMethod.CreditCard => "Thẻ tín dụng",
+        PaymentMethod.BankTransfer => "Chuyển khoản",
+        PaymentMethod.Momo => "Momo",
+        PaymentMethod.VNPay => "VNPay",
+        PaymentMethod.Other => "Khác",
+        _ => method.ToString()
+    };
+
+    string GetMethodIcon(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Cash => "cash-stack",
+        PaymentMethod.CreditCard => "credit-card",
+        PaymentMethod.BankTransfer => "bank",
+        PaymentMethod.Momo => "phone",
+        PaymentMethod.VNPay => "phone",
+        _ => "wallet2"
+    };
+}

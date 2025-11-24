@@ -1,0 +1,43 @@
+﻿@model IEnumerable<nhom6.Models.User>
+
+@{
+    ViewBag.Title = "Danh sách người dùng";
+}
+
+<h2>Danh sách người dùng</h2>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">+ Thêm người dùng</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.UserId</td>
+                <td>@u.Username</td>
+                <td>@u.Email</td>
+                <td>@u.Role</td>
+                <td>@(u.IsActive ? "Hoạt động" : "Khóa")</td>
+
+                <td>
+                    <a asp-action="Details" asp-route-id="@u.UserId" class="btn btn-info btn-sm">Xem</a>
+                    <a asp-action="Edit" asp-route-id="@u.UserId" class="btn btn-warning btn-sm">Sửa</a>
+                    <a asp-action="Delete" asp-route-id="@u.UserId" class="btn btn-danger btn-sm">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

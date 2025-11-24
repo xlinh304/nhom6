@@ -1,0 +1,236 @@
+﻿@model nhom6.Models.Customer
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle"></i> Thông tin khách hàng
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Customer ID Badge -->
+                    <div class="text-center mb-4">
+                        <div class="display-1 text-info">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h3 class="mt-2">@Model.FullName</h3>
+                        <span class="badge bg-primary">Mã KH: #@Model.CustomerId</span>
+                        @if (Model.Gender.HasValue)
+                        {
+                            <span class="badge bg-secondary">@Model.Gender</span>
+                        }
+                    </div>
+
+                    <hr />
+
+                    <!-- Contact Information -->
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-address-card"></i> Thông tin liên hệ
+                    </h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="fas fa-phone text-success"></i> Số điện thoại:</strong><br />
+                                <a href="tel:@Model.Phone">@Model.Phone</a>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="fas fa-envelope text-primary"></i> Email:</strong><br />
+                                @if (!string.IsNullOrEmpty(Model.Email))
+                                {
+                                    <a href="mailto:@Model.Email">@Model.Email</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa có</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <p>
+                                <strong><i class="fas fa-map-marker-alt text-danger"></i> Địa chỉ:</strong><br />
+                                @(Model.Address ?? "Chưa có thông tin")
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Personal Information -->
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-id-card"></i> Thông tin cá nhân
+                    </h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="fas fa-id-badge"></i> CMND/CCCD/Passport:</strong><br />
+                                @(Model.IdentityCard ?? "Chưa có")
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="fas fa-birthday-cake"></i> Ngày sinh:</strong><br />
+                                @if (Model.DateOfBirth.HasValue)
+                                {
+                                    @Model.DateOfBirth.Value.ToString("dd/MM/yyyy")
+                                    <span class="text-muted">
+                                        (@((DateTime.Now.Year - Model.DateOfBirth.Value.Year)) tuổi)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa có</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="fas fa-flag"></i> Quốc tịch:</strong><br />
+                                @Model.Nationality
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong><i class="fas fa-user-tag"></i> Tài khoản liên kết:</strong><br />
+                                @if (Model.UserId.HasValue)
+                                {
+                                    <span class="badge bg-success">Có tài khoản (ID: @Model.UserId)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Chưa có tài khoản</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <hr />
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-sticky-note"></i> Ghi chú
+                        </h5>
+                        <div class="alert alert-light">
+                            @Model.Notes
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- Metadata -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p class="text-muted">
+                                <small>
+                                    <i class="fas fa-calendar-plus"></i>
+                                    <strong>Ngày tạo:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại danh sách
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Chỉnh sửa
+                            </a>
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar - Statistics -->
+        <div class="col-md-4">
+            <!-- Booking Statistics -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Thống kê đặt phòng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h2 class="text-success">@Model.Bookings.Count()</h2>
+                        <p class="text-muted">Lượt đặt phòng</p>
+                    </div>
+                    @if (Model.Bookings.Any())
+                    {
+                        <hr />
+                        <small class="text-muted">
+                            <strong>Đặt phòng gần nhất:</strong><br />
+                            Booking ID: @Model.Bookings.OrderByDescending(b => b.BookingId).First().BookingId
+                        </small>
+                    }
+                </div>
+            </div>
+
+            <!-- Review Statistics -->
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star"></i> Đánh giá
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h2 class="text-warning">@Model.Reviews.Count()</h2>
+                        <p class="text-muted">Đánh giá đã viết</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Xác nhận xóa khách hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa khách hàng <strong>@Model.FullName</strong>?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Cảnh báo:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Khách hàng có <strong>@Model.Bookings.Count()</strong> lượt đặt phòng</li>
+                        <li>Khách hàng có <strong>@Model.Reviews.Count()</strong> đánh giá</li>
+                        <li>Hành động này không thể hoàn tác!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form asp-action="Delete" asp-route-id="@Model.CustomerId" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Xác nhận xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

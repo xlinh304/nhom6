@@ -1,0 +1,265 @@
+﻿@model nhom6.Models.Booking
+@using nhom6.Models
+@{
+    ViewData["Title"] = $"Chỉnh Sửa Đặt Phòng #{Model.BookingId}";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-pencil-square"></i> Chỉnh Sửa Đặt Phòng #@Model.BookingId
+        </h2>
+        <a asp-action="Details" asp-route-id="@Model.BookingId" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Thông Tin Đặt Phòng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="BookingId" />
+                        <input type="hidden" asp-for="CustomerId" />
+                        <input type="hidden" asp-for="BookingDate" />
+                        <input type="hidden" asp-for="CreatedAt" />
+                        <input type="hidden" asp-for="CreatedByUserId" />
+
+                        <!-- Thông tin phòng -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="RoomId" class="form-label fw-bold">
+                                    <i class="bi bi-door-open"></i> Phòng <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="RoomId"
+                                        asp-items="@ViewBag.Rooms"
+                                        class="form-select">
+                                    <option value="">-- Chọn phòng --</option>
+                                </select>
+                                <span asp-validation-for="RoomId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="NumberOfGuests" class="form-label fw-bold">
+                                    <i class="bi bi-people"></i> Số khách <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="NumberOfGuests" class="form-control" type="number" min="1" max="10" />
+                                <span asp-validation-for="NumberOfGuests" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Ngày nhận/trả -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="CheckInDate" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-check"></i> Ngày nhận phòng <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="CheckInDate" class="form-control" type="date" />
+                                <span asp-validation-for="CheckInDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="CheckOutDate" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-x"></i> Ngày trả phòng <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="CheckOutDate" class="form-control" type="date" />
+                                <span asp-validation-for="CheckOutDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Trạng thái -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Status" class="form-label fw-bold">
+                                    <i class="bi bi-flag"></i> Trạng thái
+                                </label>
+                                <select asp-for="Status" class="form-select">
+                                    @foreach (BookingStatus s in Enum.GetValues(typeof(BookingStatus)))
+                                    {
+                                        <option value="@s" selected="@(Model.Status == s)">
+                                            @GetStatusText(s)
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="DepositAmount" class="form-label fw-bold">
+                                    <i class="bi bi-cash"></i> Tiền đặt cọc (VNĐ)
+                                </label>
+                                <input asp-for="DepositAmount" class="form-control" type="number" min="0" step="10000" />
+                                <span asp-validation-for="DepositAmount" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Tổng tiền -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="TotalPrice" class="form-label fw-bold">
+                                    <i class="bi bi-currency-dollar"></i> Tổng tiền (VNĐ)
+                                </label>
+                                <input asp-for="TotalPrice" class="form-control" type="number" min="0" step="10000" />
+                                <span asp-validation-for="TotalPrice" class="text-danger"></span>
+                                <small class="text-muted">Tổng tiền sẽ được tự động tính lại nếu thay đổi ngày</small>
+                            </div>
+                        </div>
+
+                        <!-- Yêu cầu đặc biệt -->
+                        <div class="mb-3">
+                            <label asp-for="SpecialRequests" class="form-label fw-bold">
+                                <i class="bi bi-chat-text"></i> Yêu cầu đặc biệt
+                            </label>
+                            <textarea asp-for="SpecialRequests" class="form-control" rows="3"
+                                      placeholder="Nhập yêu cầu đặc biệt của khách (nếu có)..."></textarea>
+                            <span asp-validation-for="SpecialRequests" class="text-danger"></span>
+                        </div>
+
+                        <hr />
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Lưu Thay Đổi
+                            </button>
+                            <a asp-action="Details" asp-route-id="@Model.BookingId" class="btn btn-secondary">
+                                <i class="bi bi-x-lg"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR - Thông tin khách hàng -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle"></i> Khách Hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary">@Model.Customer?.FullName</h5>
+
+                    <div class="mb-2">
+                        <i class="bi bi-telephone-fill text-success"></i>
+                        <strong>SĐT:</strong> @Model.Customer?.Phone
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Customer?.Email))
+                    {
+                        <div class="mb-2">
+                            <i class="bi bi-envelope-fill text-primary"></i>
+                            <strong>Email:</strong> @Model.Customer?.Email
+                        </div>
+                    }
+
+                    <hr />
+
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i>
+                        Để thay đổi khách hàng, vui lòng tạo đặt phòng mới
+                    </small>
+                </div>
+            </div>
+
+            <!-- Thông tin đặt phòng gốc -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history"></i> Thông Tin Gốc
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <strong>Ngày đặt:</strong><br />
+                        @Model.BookingDate.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+
+                    <div class="mb-2">
+                        <strong>Trạng thái hiện tại:</strong><br />
+                        <span class="badge bg-@GetStatusColor(Model.Status)">
+                            @GetStatusText(Model.Status)
+                        </span>
+                    </div>
+
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <div class="mb-2">
+                            <strong>Cập nhật lần cuối:</strong><br />
+                            @Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Validation ngày
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkInInput = document.querySelector('input[name="CheckInDate"]');
+            const checkOutInput = document.querySelector('input[name="CheckOutDate"]');
+
+            checkOutInput.addEventListener('change', function() {
+                const checkIn = new Date(checkInInput.value);
+                const checkOut = new Date(this.value);
+
+                if (checkOut <= checkIn) {
+                    alert('Ngày trả phòng phải sau ngày nhận phòng!');
+                    this.value = '';
+                }
+            });
+
+            // Auto update min date cho checkout
+            checkInInput.addEventListener('change', function() {
+                const checkInDate = new Date(this.value);
+                const minCheckOut = new Date(checkInDate);
+                minCheckOut.setDate(minCheckOut.getDate() + 1);
+
+                checkOutInput.min = minCheckOut.toISOString().split('T')[0];
+            });
+        });
+    </script>
+}
+
+@functions {
+    string GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => "warning",
+            BookingStatus.Confirmed => "success",
+            BookingStatus.Deposited => "info",
+            BookingStatus.CheckedIn => "primary",
+            BookingStatus.CheckedOut => "secondary",
+            BookingStatus.Cancelled => "danger",
+            _ => "light"
+        };
+    }
+
+    string GetStatusText(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => "Chờ xác nhận",
+            BookingStatus.Confirmed => "Đã xác nhận",
+            BookingStatus.Deposited => "Đã đặt cọc",
+            BookingStatus.CheckedIn => "Đã nhận phòng",
+            BookingStatus.CheckedOut => "Đã trả phòng",
+            BookingStatus.Cancelled => "Đã hủy",
+            _ => status.ToString()
+        };
+    }
+}

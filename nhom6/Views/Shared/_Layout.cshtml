@@ -1,46 +1,346 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - nhom6</title>
+    <title>@ViewData["Title"] - Grand Hotel Management</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/nhom6.styles.css" asp-append-version="true" />
+    <style>
+        :root {
+            --dark-primary: #1f2937;
+            --dark-secondary: #111827;
+            --dark-light: #374151;
+            --gold-primary: #f59e0b;
+            --gold-secondary: #fbbf24;
+        }
+
+        /* Sidebar - Dark with Gold Accents */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--dark-secondary) 0%, var(--dark-primary) 100%);
+            display: flex;
+            flex-direction: column;
+            border-right: 3px solid var(--gold-primary);
+        }
+
+            /* Logo Section */
+            .sidebar .logo-section {
+                border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+                padding: 1.5rem;
+                text-align: center;
+            }
+
+                .sidebar .logo-section i {
+                    color: var(--gold-primary);
+                    font-size: 2.5rem;
+                    animation: sparkle 3s infinite;
+                }
+
+        @@keyframes sparkle {
+            0%, 100%
+
+        {
+            transform: scale(1) rotate(0deg);
+        }
+
+        50% {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        }
+
+        .sidebar h4 {
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+            .sidebar .nav-link:hover {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--gold-primary);
+                border-left-color: var(--gold-primary);
+                transform: translateX(5px);
+            }
+
+            .sidebar .nav-link.active {
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.1));
+                color: var(--gold-primary);
+                font-weight: 600;
+                border-left-color: var(--gold-primary);
+                box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+            }
+
+            .sidebar .nav-link i {
+                width: 24px;
+            }
+
+        /* Section Title */
+        .sidebar h6 {
+            color: var(--gold-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .main-content {
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        /* Navbar - Dark Theme */
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--gold-primary);
+        }
+
+            .navbar-custom .navbar-brand {
+                color: var(--dark-primary);
+                font-weight: 700;
+            }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+            .sidebar-content::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar-content::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+            .sidebar-content::-webkit-scrollbar-thumb {
+                background: var(--gold-primary);
+                border-radius: 3px;
+            }
+
+        /* Logout Section */
+        .logout-section {
+            padding: 15px;
+            border-top: 2px solid rgba(245, 158, 11, 0.2);
+            margin-top: auto;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+            .logout-section .btn {
+                background: transparent;
+                border: 2px solid var(--gold-primary);
+                color: var(--gold-primary);
+                transition: all 0.3s;
+            }
+
+                .logout-section .btn:hover {
+                    background: var(--gold-primary);
+                    color: var(--dark-primary);
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+                }
+
+        /* Alerts */
+        .alert {
+            border-radius: 10px;
+            border: none;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background-color: rgba(34, 197, 94, 0.1);
+            border-left-color: #22c55e;
+            color: #166534;
+        }
+
+        .alert-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--gold-primary);
+            color: #92400e;
+        }
+
+        .alert-info {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left-color: #3b82f6;
+            color: #1e40af;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">nhom6</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-none d-md-block sidebar p-0">
+                <!-- Logo -->
+                <div class="logo-section">
+                    <i class="bi bi-gem"></i>
+                    <h4 class="mb-1">Grand Hotel</h4>
+                    <small class="text-white-50">@ViewBag.CurrentUserFullName</small>
+                    <div class="mt-2">
+                        <span class="badge" style="background: var(--gold-primary); color: var(--dark-primary);">
+                            @ViewBag.CurrentUserRole
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu (Scrollable Content) -->
+                <div class="sidebar-content">
+                    <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-controller="Dashboard" asp-action="Index">
+                                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                            </a>
                         </li>
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-controller="Booking" asp-action="Index">
+                                <i class="bi bi-calendar-check me-2"></i> Quản lý đặt phòng
+                            </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Room" asp-action="Index">
+                                <i class="bi bi-door-closed me-2"></i> Quản lý phòng
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="RoomType" asp-action="Index">
+                                <i class="bi bi-grid-3x3 me-2"></i> Loại phòng
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Customer" asp-action="Index">
+                                <i class="bi bi-people me-2"></i> Khách hàng
+                            </a>
+                        </li>
+
+                        @if (ViewBag.IsAdmin == true || ViewBag.IsManager == true)
+                        {
+                            <li class="nav-item mt-3">
+                                <h6 class="px-3 mb-2">QUẢN TRỊ</h6>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Report" asp-action="Index">
+                                    <i class="bi bi-graph-up me-2"></i> Báo cáo
+                                </a>
+                            </li>
+
+                            @if (ViewBag.IsAdmin == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="User" asp-action="Index">
+                                        <i class="bi bi-person-gear me-2"></i> Người dùng
+                                    </a>
+                                </li>
+                            }
+                        }
                     </ul>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+                <!-- Logout Button (Fixed at Bottom) -->
+                <div class="logout-section">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn w-100">
+                            <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-md-4 main-content">
+                <!-- Top Navbar -->
+                <nav class="navbar navbar-expand-lg navbar-custom mb-4">
+                    <div class="container-fluid">
+                        <span class="navbar-brand">
+                            <i class="bi bi-dot text-warning"></i>
+                            @ViewData["Title"]
+                        </span>
+                        <div class="d-flex align-items-center">
+                            <span class="me-3">
+                                <i class="bi bi-person-circle" style="color: var(--gold-primary);"></i>
+                                <strong>@ViewBag.CurrentUserFullName</strong>
+                                <small class="text-muted">(@ViewBag.CurrentUserRole)</small>
+                            </span>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Alerts -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["WarningMessage"] != null)
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+                        @TempData["WarningMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["InfoMessage"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        @TempData["InfoMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <!-- Page Content -->
+                @RenderBody()
+
+                <!-- Footer -->
+                <footer class="mt-5 py-3 text-center text-muted">
+                    <hr />
+                    <p>&copy; 2025 - Grand Hotel - Quản lý khách sạn cao cấp</p>
+                </footer>
+            </main>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2025 - nhom6 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

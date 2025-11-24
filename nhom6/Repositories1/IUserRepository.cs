@@ -53,5 +53,6 @@ namespace nhom6.Repositories1
         /// Khóa tài khoản
         /// </summary>
         Task LockAccountAsync(int userId, DateTime lockUntil);
+        Task DeleteAsync(int Id);
     }
 }

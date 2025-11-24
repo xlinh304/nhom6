@@ -1,6 +1,412 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Chính sách bảo mật";
+    Layout = "_CustomerLayout";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <div class="icon-badge mb-3">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h1 class="display-4 fw-bold mb-3">Chính Sách Bảo Mật</h1>
+                <p class="lead text-muted">
+                    Cập nhật lần cuối: @DateTime.Now.ToString("dd/MM/yyyy")
+                </p>
+            </div>
+
+            <!-- Content Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- Introduction -->
+                    <section class="mb-5">
+                        <p class="lead">
+                            Hotel Booking System cam kết bảo vệ quyền riêng tư và thông tin cá nhân của khách hàng.
+                            Chính sách này giải thích cách chúng tôi thu thập, sử dụng và bảo vệ thông tin của bạn.
+                        </p>
+                    </section>
+
+                    <!-- Section 1 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-1-circle-fill text-gold me-2"></i>
+                            <h3>Thông Tin Chúng Tôi Thu Thập</h3>
+                        </div>
+                        <p>Khi bạn sử dụng dịch vụ của chúng tôi, chúng tôi có thể thu thập các thông tin sau:</p>
+
+                        <h5 class="mt-4"><i class="bi bi-check-circle-fill text-success me-2"></i>Thông tin cá nhân</h5>
+                        <ul class="custom-list">
+                            <li>Họ tên đầy đủ</li>
+                            <li>Số điện thoại liên lạc</li>
+                            <li>Địa chỉ email</li>
+                            <li>Số CMND/CCCD/Hộ chiếu</li>
+                            <li>Địa chỉ liên lạc</li>
+                        </ul>
+
+                        <h5 class="mt-4"><i class="bi bi-check-circle-fill text-success me-2"></i>Thông tin đặt phòng</h5>
+                        <ul class="custom-list">
+                            <li>Ngày check-in và check-out</li>
+                            <li>Loại phòng và số lượng khách</li>
+                            <li>Yêu cầu đặc biệt</li>
+                            <li>Lịch sử đặt phòng</li>
+                        </ul>
+
+                        <h5 class="mt-4"><i class="bi bi-check-circle-fill text-success me-2"></i>Thông tin thanh toán</h5>
+                        <ul class="custom-list">
+                            <li>Thông tin thẻ thanh toán (được mã hóa)</li>
+                            <li>Lịch sử giao dịch</li>
+                            <li>Hóa đơn và biên lai</li>
+                        </ul>
+                    </section>
+
+                    <!-- Section 2 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-2-circle-fill text-gold me-2"></i>
+                            <h3>Cách Chúng Tôi Sử Dụng Thông Tin</h3>
+                        </div>
+                        <p>Thông tin của bạn được sử dụng cho các mục đích sau:</p>
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <i class="bi bi-calendar-check text-gold fs-3 mb-2"></i>
+                                    <h6>Xử lý đặt phòng</h6>
+                                    <p class="small mb-0">Xác nhận và quản lý đặt phòng của bạn</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <i class="bi bi-chat-dots text-gold fs-3 mb-2"></i>
+                                    <h6>Liên lạc</h6>
+                                    <p class="small mb-0">Gửi xác nhận, thông báo và hỗ trợ khách hàng</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <i class="bi bi-credit-card text-gold fs-3 mb-2"></i>
+                                    <h6>Thanh toán</h6>
+                                    <p class="small mb-0">Xử lý giao dịch và phát hành hóa đơn</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <i class="bi bi-graph-up text-gold fs-3 mb-2"></i>
+                                    <h6>Cải thiện dịch vụ</h6>
+                                    <p class="small mb-0">Phân tích để nâng cao trải nghiệm khách hàng</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 3 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-3-circle-fill text-gold me-2"></i>
+                            <h3>Bảo Mật Thông Tin</h3>
+                        </div>
+                        <p>Chúng tôi áp dụng các biện pháp bảo mật nghiêm ngặt:</p>
+                        <ul class="custom-list">
+                            <li><strong>Mã hóa SSL/TLS:</strong> Tất cả dữ liệu truyền tải được mã hóa</li>
+                            <li><strong>Firewall:</strong> Hệ thống tường lửa bảo vệ máy chủ</li>
+                            <li><strong>Kiểm soát truy cập:</strong> Chỉ nhân viên được ủy quyền mới có quyền truy cập</li>
+                            <li><strong>Sao lưu dữ liệu:</strong> Sao lưu thường xuyên để đảm bảo an toàn</li>
+                            <li><strong>Giám sát 24/7:</strong> Hệ thống giám sát liên tục phát hiện xâm nhập</li>
+                        </ul>
+
+                        <div class="alert alert-warning mt-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Lưu ý:</strong> Không có hệ thống nào an toàn tuyệt đối 100%.
+                            Chúng tôi cam kết nỗ lực tối đa để bảo vệ dữ liệu của bạn.
+                        </div>
+                    </section>
+
+                    <!-- Section 4 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-4-circle-fill text-gold me-2"></i>
+                            <h3>Chia Sẻ Thông Tin</h3>
+                        </div>
+                        <p>
+                            Chúng tôi <strong>KHÔNG</strong> bán hoặc cho thuê thông tin cá nhân của bạn.
+                            Thông tin chỉ được chia sẻ trong các trường hợp sau:
+                        </p>
+                        <ul class="custom-list">
+                            <li>Với sự đồng ý của bạn</li>
+                            <li>Với đối tác cung cấp dịch vụ (thanh toán, vận chuyển) khi cần thiết</li>
+                            <li>Khi được yêu cầu bởi pháp luật hoặc cơ quan chức năng</li>
+                            <li>Để bảo vệ quyền lợi và an toàn của chúng tôi và khách hàng</li>
+                        </ul>
+                    </section>
+
+                    <!-- Section 5 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-5-circle-fill text-gold me-2"></i>
+                            <h3>Cookies và Công Nghệ Theo Dõi</h3>
+                        </div>
+                        <p>Website sử dụng cookies để:</p>
+                        <ul class="custom-list">
+                            <li>Ghi nhớ tùy chọn và cài đặt của bạn</li>
+                            <li>Phân tích lưu lượng truy cập website</li>
+                            <li>Cải thiện trải nghiệm người dùng</li>
+                            <li>Hiển thị nội dung phù hợp</li>
+                        </ul>
+                        <p class="mt-3">Bạn có thể tắt cookies trong cài đặt trình duyệt, nhưng một số tính năng có thể không hoạt động đúng.</p>
+                    </section>
+
+                    <!-- Section 6 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-6-circle-fill text-gold me-2"></i>
+                            <h3>Quyền Của Bạn</h3>
+                        </div>
+                        <p>Bạn có các quyền sau đối với thông tin cá nhân:</p>
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-4">
+                                <div class="right-box">
+                                    <i class="bi bi-eye-fill mb-2"></i>
+                                    <h6>Truy cập</h6>
+                                    <p class="small">Xem thông tin chúng tôi lưu trữ về bạn</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="right-box">
+                                    <i class="bi bi-pencil-fill mb-2"></i>
+                                    <h6>Chỉnh sửa</h6>
+                                    <p class="small">Cập nhật hoặc sửa thông tin không chính xác</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="right-box">
+                                    <i class="bi bi-trash-fill mb-2"></i>
+                                    <h6>Xóa</h6>
+                                    <p class="small">Yêu cầu xóa dữ liệu cá nhân</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="right-box">
+                                    <i class="bi bi-download mb-2"></i>
+                                    <h6>Xuất dữ liệu</h6>
+                                    <p class="small">Nhận bản sao dữ liệu của bạn</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="right-box">
+                                    <i class="bi bi-x-circle-fill mb-2"></i>
+                                    <h6>Từ chối</h6>
+                                    <p class="small">Từ chối nhận email marketing</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="right-box">
+                                    <i class="bi bi-file-earmark-text-fill mb-2"></i>
+                                    <h6>Khiếu nại</h6>
+                                    <p class="small">Gửi khiếu nại về xử lý dữ liệu</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 7 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-7-circle-fill text-gold me-2"></i>
+                            <h3>Lưu Trữ Dữ Liệu</h3>
+                        </div>
+                        <p>Chúng tôi lưu trữ thông tin của bạn trong thời gian:</p>
+                        <ul class="custom-list">
+                            <li>Khi bạn còn là khách hàng của chúng tôi</li>
+                            <li>Theo yêu cầu của pháp luật (tối thiểu 5 năm cho hồ sơ tài chính)</li>
+                            <li>Cho đến khi bạn yêu cầu xóa dữ liệu</li>
+                        </ul>
+                    </section>
+
+                    <!-- Section 8 -->
+                    <section class="mb-5">
+                        <div class="section-header">
+                            <i class="bi bi-8-circle-fill text-gold me-2"></i>
+                            <h3>Thay Đổi Chính Sách</h3>
+                        </div>
+                        <p>
+                            Chúng tôi có thể cập nhật chính sách này theo thời gian.
+                            Mọi thay đổi sẽ được thông báo qua email hoặc trên website.
+                            Việc bạn tiếp tục sử dụng dịch vụ sau khi có thay đổi đồng nghĩa với việc chấp nhận các điều khoản mới.
+                        </p>
+                    </section>
+
+                    <!-- Contact Section -->
+                    <section>
+                        <div class="section-header">
+                            <i class="bi bi-envelope-fill text-gold me-2"></i>
+                            <h3>Liên Hệ</h3>
+                        </div>
+                        <p>Nếu bạn có bất kỳ câu hỏi nào về chính sách bảo mật này, vui lòng liên hệ:</p>
+
+                        <div class="contact-info">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="contact-box">
+                                        <i class="bi bi-geo-alt-fill text-gold"></i>
+                                        <div>
+                                            <strong>Địa chỉ:</strong><br>
+                                            218 Đường Lĩnh Nam, TP. Hà Nội
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="contact-box">
+                                        <i class="bi bi-telephone-fill text-gold"></i>
+                                        <div>
+                                            <strong>Điện thoại:</strong><br>
+                                            0901 234 567
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="contact-box">
+                                        <i class="bi bi-envelope-at-fill text-gold"></i>
+                                        <div>
+                                            <strong>Email:</strong><br>
+                                            privacy@hotel.com
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="contact-box">
+                                        <i class="bi bi-clock-fill text-gold"></i>
+                                        <div>
+                                            <strong>Giờ làm việc:</strong><br>
+                                            24/7 - Luôn sẵn sàng hỗ trợ
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="text-center mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-dark btn-lg">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại trang chủ
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --dark-primary: #1f2937;
+        --dark-secondary: #111827;
+        --gold-primary: #f59e0b;
+        --gold-secondary: #fbbf24;
+    }
+
+    .icon-badge {
+        display: inline-flex;
+        width: 100px;
+        height: 100px;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--dark-primary), var(--dark-secondary));
+        border-radius: 50%;
+        font-size: 3rem;
+        color: var(--gold-primary);
+        box-shadow: 0 10px 30px rgba(31, 41, 55, 0.3);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--gold-primary);
+    }
+
+        .section-header h3 {
+            margin: 0;
+            color: var(--dark-primary);
+            font-weight: 700;
+        }
+
+    .text-gold {
+        color: var(--gold-primary) !important;
+    }
+
+    .custom-list {
+        list-style: none;
+        padding-left: 0;
+    }
+
+        .custom-list li {
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+            .custom-list li::before {
+                content: "▸";
+                position: absolute;
+                left: 0;
+                color: var(--gold-primary);
+                font-weight: bold;
+                font-size: 1.2rem;
+            }
+
+    .info-box, .right-box {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+        border-radius: 12px;
+        border-left: 4px solid var(--gold-primary);
+        height: 100%;
+        transition: all 0.3s;
+    }
+
+        .info-box:hover, .right-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.2);
+        }
+
+    .right-box {
+        text-align: center;
+        border-left: none;
+        border-top: 4px solid var(--gold-primary);
+    }
+
+        .right-box i {
+            color: var(--gold-primary);
+            font-size: 2rem;
+        }
+
+    .contact-info {
+        background: linear-gradient(135deg, var(--dark-secondary), var(--dark-primary));
+        padding: 2rem;
+        border-radius: 15px;
+        color: white;
+        margin-top: 1.5rem;
+    }
+
+    .contact-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+        .contact-box i {
+            font-size: 1.5rem;
+            margin-top: 0.25rem;
+        }
+
+    .alert-warning {
+        background-color: rgba(245, 158, 11, 0.1);
+        border-left: 4px solid var(--gold-primary);
+        border-radius: 8px;
+    }
+</style>

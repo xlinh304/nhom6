@@ -74,5 +74,6 @@ namespace nhom6.Repositories1
         /// Lưu thay đổi vào database
         /// </summary>
         Task<int> SaveChangesAsync();
+
     }
 }

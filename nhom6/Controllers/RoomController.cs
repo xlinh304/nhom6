@@ -1,272 +1,231 @@
-﻿using nhom6.Models;
+﻿// ================================================================
+// FILE: Controllers/RoomsController.cs
+// Controller để khách hàng xem phòng (Public - không cần đăng nhập)
+// ================================================================
+
+using nhom6.Models;
 using nhom6.Services;
-using nhom6.Repositories1;
+using nhom6.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-namespace nhom6.Controllers
+
+
+namespace HotelBookingSystem.Controllers
 {
-    public class RoomController : BaseController
+    
+    public class RoomsController : Controller
     {
         private readonly IRoomService _roomService;
-        private readonly IRoomTypeRepository _roomTypeRepository;
+        private readonly IBookingService _bookingService;
+        private readonly ILogger<RoomsController> _logger;
 
-        public RoomController(IRoomService roomService, IRoomTypeRepository roomTypeRepository)
+        public RoomsController(
+            IRoomService roomService,
+            IBookingService bookingService,
+            ILogger<RoomsController> logger)
         {
             _roomService = roomService;
-            _roomTypeRepository = roomTypeRepository;
+            _bookingService = bookingService;
+            _logger = logger;
         }
 
-        // GET: /Room
-        public async Task<IActionResult> Index(int? floor, int? roomTypeId, RoomStatus? status)
+        // GET: /Rooms
+        // GET: /Rooms/Index
+        public async Task<IActionResult> Index(int? capacity, decimal? maxPrice, string? sortBy)
         {
-            var rooms = await _roomService.GetAllRoomsAsync();
-
-            // Lọc theo tầng
-            if (floor.HasValue)
+            try
             {
-                rooms = rooms.Where(r => r.FloorNumber == floor.Value);
-            }
+                var roomTypes = await _roomService.GetActiveRoomTypesAsync();
 
-            // Lọc theo loại phòng
-            if (roomTypeId.HasValue)
+                // Lọc theo sức chứa
+                if (capacity.HasValue)
+                {
+                    roomTypes = roomTypes.Where(rt => rt.Capacity >= capacity.Value);
+                }
+
+                // Lọc theo giá
+                if (maxPrice.HasValue)
+                {
+                    roomTypes = roomTypes.Where(rt => rt.BasePrice <= maxPrice.Value);
+                }
+
+                // Sắp xếp
+                roomTypes = sortBy switch
+                {
+                    "price_asc" => roomTypes.OrderBy(rt => rt.BasePrice),
+                    "price_desc" => roomTypes.OrderByDescending(rt => rt.BasePrice),
+                    "capacity_asc" => roomTypes.OrderBy(rt => rt.Capacity),
+                    "capacity_desc" => roomTypes.OrderByDescending(rt => rt.Capacity),
+                    _ => roomTypes.OrderBy(rt => rt.BasePrice)
+                };
+
+                ViewBag.CurrentCapacity = capacity;
+                ViewBag.CurrentMaxPrice = maxPrice;
+                ViewBag.CurrentSortBy = sortBy;
+
+                return View(roomTypes);
+            }
+            catch (Exception ex)
             {
-                rooms = rooms.Where(r => r.RoomTypeId == roomTypeId.Value);
+                _logger.LogError(ex, "Error loading rooms list");
+                TempData["ErrorMessage"] = "Không thể tải danh sách phòng";
+                return RedirectToAction("Index", "Home");
             }
-
-            // Lọc theo trạng thái
-            if (status.HasValue)
-            {
-                rooms = rooms.Where(r => r.Status == status.Value);
-            }
-
-            // Dữ liệu cho filter
-            ViewBag.RoomTypes = await _roomTypeRepository.GetAllAsync();
-            ViewBag.SelectedFloor = floor;
-            ViewBag.SelectedRoomType = roomTypeId;
-            ViewBag.SelectedStatus = status;
-
-            return View(rooms);
         }
 
-        // GET: /Room/Details/5
+        // GET: /Rooms/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            var room = await _roomService.GetRoomByIdAsync(id);
-            if (room == null)
+            try
             {
-                ShowErrorMessage("Không tìm thấy phòng");
-                return RedirectToAction(nameof(Index));
-            }
+                var roomType = await _roomService.GetRoomTypeByIdAsync(id);
 
-            return View(room);
+                if (roomType == null)
+                {
+                    TempData["ErrorMessage"] = "Không tìm thấy loại phòng";
+                    return RedirectToAction("Index");
+                }
+
+                return View(roomType);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading room details");
+                TempData["ErrorMessage"] = "Không thể tải thông tin phòng";
+                return RedirectToAction("Index");
+            }
         }
 
-        // GET: /Room/Create
-        public async Task<IActionResult> Create()
+       
+
+        // GET: /Rooms/Search - TÌM KIẾM NÂNG CAO
+        public async Task<IActionResult> Search(
+            DateTime? checkIn,
+            DateTime? checkOut,
+            int? guests,
+            decimal? minPrice,
+            decimal? maxPrice,
+            string? sortBy)
         {
-            if (!IsAdmin && !IsManager)
+            try
             {
-                ShowErrorMessage("Bạn không có quyền thực hiện chức năng này");
-                return RedirectToAction(nameof(Index));
-            }
+                // Tạo ViewModel với giá trị mặc định
+                var viewModel = new BookingSearchViewModel
+                {
+                    CheckInDate = checkIn ?? DateTime.Today.AddDays(1),
+                    CheckOutDate = checkOut ?? DateTime.Today.AddDays(2),
+                    NumberOfGuests = guests ?? 2,
+                    MinPrice = minPrice,
+                    MaxPrice = maxPrice,
+                    SortBy = sortBy
+                };
 
-            await LoadRoomTypesSelectList();
-            return View();
+                // Nếu không có ngày, chỉ hiển thị form
+                if (!checkIn.HasValue || !checkOut.HasValue)
+                {
+                    return View(viewModel);
+                }
+
+                // Validate dates
+                if (viewModel.CheckOutDate <= viewModel.CheckInDate)
+                {
+                    TempData["ErrorMessage"] = "Ngày trả phòng phải sau ngày nhận phòng";
+                    viewModel.AvailableRoomTypes = new List<RoomType>();
+                    return View(viewModel);
+                }
+
+                // Tìm phòng trống theo ngày và sức chứa
+                var availableRoomTypes = await _roomService.SearchAvailableRoomTypesAsync(
+                    viewModel.CheckInDate,
+                    viewModel.CheckOutDate,
+                    viewModel.NumberOfGuests
+                );
+
+                // ==== LỌC THEO GIÁ ====
+                if (minPrice.HasValue)
+                {
+                    availableRoomTypes = availableRoomTypes.Where(rt => rt.BasePrice >= minPrice.Value);
+                }
+
+                if (maxPrice.HasValue)
+                {
+                    availableRoomTypes = availableRoomTypes.Where(rt => rt.BasePrice <= maxPrice.Value);
+                }
+
+                // ==== SẮP XẾP ====
+                availableRoomTypes = sortBy switch
+                {
+                    "price_asc" => availableRoomTypes.OrderBy(rt => rt.BasePrice),
+                    "price_desc" => availableRoomTypes.OrderByDescending(rt => rt.BasePrice),
+                    "capacity_asc" => availableRoomTypes.OrderBy(rt => rt.Capacity),
+                    "capacity_desc" => availableRoomTypes.OrderByDescending(rt => rt.Capacity),
+                    "name_asc" => availableRoomTypes.OrderBy(rt => rt.TypeName),
+                    "name_desc" => availableRoomTypes.OrderByDescending(rt => rt.TypeName),
+                    _ => availableRoomTypes.OrderBy(rt => rt.BasePrice) 
+                };
+
+                
+                viewModel.AvailableRoomTypes = availableRoomTypes.ToList();
+
+                
+                ViewBag.CheckInDate = viewModel.CheckInDate;
+                ViewBag.CheckOutDate = viewModel.CheckOutDate;
+                ViewBag.NumberOfGuests = viewModel.NumberOfGuests;
+                ViewBag.NumberOfNights = viewModel.NumberOfNights;
+                ViewBag.ResultCount = viewModel.AvailableRoomTypes.Count();
+
+                return View(viewModel);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching rooms");
+                TempData["ErrorMessage"] = "Không thể tìm kiếm phòng. Vui lòng thử lại";
+
+                var emptyViewModel = new BookingSearchViewModel
+                {
+                    CheckInDate = checkIn ?? DateTime.Today.AddDays(1),
+                    CheckOutDate = checkOut ?? DateTime.Today.AddDays(2),
+                    NumberOfGuests = guests ?? 2,
+                    AvailableRoomTypes = new List<RoomType>()
+                };
+
+                return View(emptyViewModel);
+            }
         }
 
-        // POST: /Room/Create
+        // POST: /Rooms/CheckAvailability
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Room room)
-        {
-            if (!IsAdmin && !IsManager)
-            {
-                ShowErrorMessage("Bạn không có quyền thực hiện chức năng này");
-                return RedirectToAction(nameof(Index));
-            }
-
-            if (!ModelState.IsValid)
-            {
-                await LoadRoomTypesSelectList();
-                return View(room);
-            }
-
-            try
-            {
-                await _roomService.CreateRoomAsync(room);
-                ShowSuccessMessage($"Đã tạo phòng số {room.RoomNumber} thành công");
-                return RedirectToAction(nameof(Index));
-            }
-            catch (InvalidOperationException ex)
-            {
-                ShowErrorMessage(ex.Message);
-                await LoadRoomTypesSelectList();
-                return View(room);
-            }
-            catch (Exception ex)
-            {
-                ShowErrorMessage($"Lỗi: {ex.Message}");
-                await LoadRoomTypesSelectList();
-                return View(room);
-            }
-        }
-
-        // GET: /Room/Edit/5
-        public async Task<IActionResult> Edit(int id)
-        {
-            if (!IsAdmin && !IsManager)
-            {
-                ShowErrorMessage("Bạn không có quyền thực hiện chức năng này");
-                return RedirectToAction(nameof(Index));
-            }
-
-            var room = await _roomService.GetRoomByIdAsync(id);
-            if (room == null)
-            {
-                ShowErrorMessage("Không tìm thấy phòng");
-                return RedirectToAction(nameof(Index));
-            }
-
-            await LoadRoomTypesSelectList(room.RoomTypeId);
-            return View(room);
-        }
-
-        // POST: /Room/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Room room)
-        {
-            if (!IsAdmin && !IsManager)
-            {
-                ShowErrorMessage("Bạn không có quyền thực hiện chức năng này");
-                return RedirectToAction(nameof(Index));
-            }
-
-            if (id != room.RoomId)
-            {
-                ShowErrorMessage("ID không khớp");
-                return RedirectToAction(nameof(Index));
-            }
-
-            if (!ModelState.IsValid)
-            {
-                await LoadRoomTypesSelectList(room.RoomTypeId);
-                return View(room);
-            }
-
-            try
-            {
-                var result = await _roomService.UpdateRoomAsync(room);
-                if (result)
-                {
-                    ShowSuccessMessage($"Đã cập nhật phòng số {room.RoomNumber} thành công");
-                    return RedirectToAction(nameof(Index));
-                }
-                else
-                {
-                    ShowErrorMessage("Không thể cập nhật phòng");
-                    await LoadRoomTypesSelectList(room.RoomTypeId);
-                    return View(room);
-                }
-            }
-            catch (InvalidOperationException ex)
-            {
-                ShowErrorMessage(ex.Message);
-                await LoadRoomTypesSelectList(room.RoomTypeId);
-                return View(room);
-            }
-            catch (Exception ex)
-            {
-                ShowErrorMessage($"Lỗi: {ex.Message}");
-                await LoadRoomTypesSelectList(room.RoomTypeId);
-                return View(room);
-            }
-        }
-
-        // POST: /Room/UpdateStatus
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateStatus(int roomId, RoomStatus status)
+        public async Task<IActionResult> CheckAvailability(int roomTypeId, DateTime checkIn, DateTime checkOut)
         {
             try
             {
-                var result = await _roomService.UpdateRoomStatusAsync(roomId, status);
-                if (result)
+                var availableRooms = await _bookingService.GetAvailableRoomsAsync(
+                    roomTypeId,
+                    checkIn,
+                    checkOut
+                );
+
+                var totalPrice = await _bookingService.CalculateTotalPriceAsync(
+                    roomTypeId,
+                    checkIn,
+                    checkOut
+                );
+
+                return Json(new
                 {
-                    ShowSuccessMessage("Đã cập nhật trạng thái phòng thành công");
-                }
-                else
-                {
-                    ShowErrorMessage("Không thể cập nhật trạng thái phòng");
-                }
+                    success = true,
+                    availableRooms = availableRooms.Count(),
+                    totalPrice = totalPrice,
+                    nights = (checkOut - checkIn).Days
+                });
             }
             catch (Exception ex)
             {
-                ShowErrorMessage($"Lỗi: {ex.Message}");
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        // GET: /Room/Delete/5
-        public async Task<IActionResult> Delete(int id)
-        {
-            if (!IsAdmin)
-            {
-                ShowErrorMessage("Chỉ Admin mới có quyền xóa phòng");
-                return RedirectToAction(nameof(Index));
-            }
-
-            var room = await _roomService.GetRoomByIdAsync(id);
-            if (room == null)
-            {
-                ShowErrorMessage("Không tìm thấy phòng");
-                return RedirectToAction(nameof(Index));
-            }
-
-            return View(room);
-        }
-
-        // POST: /Room/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            if (!IsAdmin)
-            {
-                ShowErrorMessage("Chỉ Admin mới có quyền xóa phòng");
-                return RedirectToAction(nameof(Index));
-            }
-
-            try
-            {
-                var result = await _roomService.DeleteRoomAsync(id);
-                if (result)
+                return Json(new
                 {
-                    ShowSuccessMessage("Đã xóa phòng thành công");
-                }
-                else
-                {
-                    ShowErrorMessage("Không thể xóa phòng");
-                }
+                    success = false,
+                    message = ex.Message
+                });
             }
-            catch (InvalidOperationException ex)
-            {
-                ShowErrorMessage(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                ShowErrorMessage($"Lỗi: {ex.Message}");
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        // Helper method
-        private async Task LoadRoomTypesSelectList(int? selectedId = null)
-        {
-            var roomTypes = await _roomTypeRepository.GetActiveRoomTypesAsync();
-            ViewBag.RoomTypes = new SelectList(roomTypes, "RoomTypeId", "TypeName", selectedId);
         }
     }
 }

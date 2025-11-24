@@ -115,5 +115,15 @@ namespace nhom6.Repositories1
             return await _dbSet
                 .CountAsync(b => b.Status == status);
         }
+        public async Task<IEnumerable<Booking>> GetAllWithDetailsAsync()
+        {
+            return await _dbSet
+                .Include(b => b.Customer)
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.RoomType)
+                .OrderByDescending(b => b.BookingDate)
+                .ToListAsync();
+        }
     }
+
 }

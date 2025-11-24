@@ -1,0 +1,94 @@
+﻿@model nhom6.Models.ReportViewModel
+<div class="text-end mb-3">
+    <a class="btn btn-success" asp-controller="Report" asp-action="ExportExcel">
+        📥 Xuất Excel
+    </a>
+</div>
+
+@{
+    ViewData["Title"] = "Báo cáo tổng quan";
+}
+
+<h2 class="mt-4">📊 Báo Cáo Tổng Quan Khách Sạn</h2>
+<hr />
+
+<div class="row">
+
+    <div class="col-md-3">
+        <div class="card shadow p-3 mb-3 bg-primary text-white">
+            <h4>Tổng số phòng</h4>
+            <h2>@Model.TongPhong</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow p-3 mb-3 bg-success text-white">
+            <h4>Phòng trống</h4>
+            <h2>@Model.PhongTrong</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow p-3 mb-3 bg-warning text-dark">
+            <h4>Phòng đang dùng</h4>
+            <h2>@Model.PhongDangDung</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow p-3 mb-3 bg-danger text-white">
+            <h4>Công suất phòng</h4>
+            <h2>@Model.CongSuatPhong.ToString("0.0") %</h2>
+        </div>
+    </div>
+
+</div>
+
+<h3 class="mt-4">💰 Báo cáo doanh thu</h3>
+<hr />
+
+<div class="row">
+
+    <div class="col-md-4">
+        <div class="card shadow p-3 mb-3 bg-info text-white">
+            <h4>Doanh thu hôm nay</h4>
+            <h2>@Model.DoanhThuHomNay.ToString("N0") đ</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow p-3 mb-3 bg-secondary text-white">
+            <h4>Doanh thu tháng này</h4>
+            <h2>@Model.DoanhThuThangNay.ToString("N0") đ</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow p-3 mb-3 bg-dark text-white">
+            <h4>Doanh thu năm nay</h4>
+            <h2>@Model.DoanhThuNamNay.ToString("N0") đ</h2>
+        </div>
+    </div>
+
+</div>
+
+<h3 class="mt-4">👥 Khách hàng & Booking</h3>
+<hr />
+
+<div class="row">
+
+    <div class="col-md-6">
+        <div class="card shadow p-3 mb-3 bg-light">
+            <h4>Khách nhận phòng hôm nay</h4>
+            <h2>@Model.SoKhachHomNay</h2>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow p-3 mb-3 bg-light">
+            <h4>Booking mới hôm nay</h4>
+            <h2>@Model.SoBookingHomNay</h2>
+        </div>
+    </div>
+
+</div>

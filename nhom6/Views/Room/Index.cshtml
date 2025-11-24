@@ -1,0 +1,148 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model IEnumerable<nhom6.Models.Room>
+@using nhom6.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@inject nhom6.Repositories1.IRoomTypeRepository RoomTypeRepository
+
+@{
+    ViewData["Title"] = "Quản Lý Phòng";
+
+    // Lấy dữ liệu filter từ ViewBag
+    var roomTypes = (IEnumerable<RoomType>)ViewBag.RoomTypes;
+    var selectedFloor = ViewBag.SelectedFloor as int?;
+    var selectedRoomType = ViewBag.SelectedRoomType as int?;
+    var selectedStatus = ViewBag.SelectedStatus as RoomStatus?;
+
+    // Tạo danh sách tầng cho Dropdown (ví dụ: Tầng 1 đến 10)
+    var floorList = Enumerable.Range(1, 10).Select(f => new SelectListItem
+    {
+        Value = f.ToString(),
+        Text = $"Tầng {f}"
+    }).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0"><i class="bi bi-door-closed me-2"></i> Danh Sách Phòng</h2>
+    @if (ViewBag.IsAdmin == true || ViewBag.IsManager == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle-fill me-1"></i> Tạo Phòng Mới
+        </a>
+    }
+</div>
+
+@* --- Khối Lọc/Tìm kiếm --- *@
+<div class="card card-body mb-4 shadow-sm">
+    <form asp-action="Index" method="get">
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-3">
+                <label for="floor" class="form-label">Tầng</label>
+                <select name="floor" id="floor" class="form-select">
+                    <option value="">-- Tất cả tầng --</option>
+                    @foreach (var floorItem in floorList)
+                    {
+                        <option value="@floorItem.Value" selected="@(selectedFloor.HasValue && selectedFloor.Value.ToString() == floorItem.Value)">
+                            @floorItem.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="roomTypeId" class="form-label">Loại Phòng</label>
+                <select name="roomTypeId" id="roomTypeId" class="form-select">
+                    <option value="">-- Tất cả loại phòng --</option>
+                    @foreach (var rt in roomTypes)
+                    {
+                        <option value="@rt.RoomTypeId" selected="@(selectedRoomType == rt.RoomTypeId)">
+                            @rt.TypeName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="status" class="form-label">Trạng Thái</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    @foreach (var statusValue in Enum.GetValues<RoomStatus>())
+                    {
+                        <option value="@((int)statusValue)" selected="@(selectedStatus == statusValue)">
+                            @statusValue.ToString()
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-info"><i class="bi bi-search me-1"></i> Tìm Kiếm</button>
+                <a asp-action="Index" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+</div>
+@* -------------------------------- *@
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.RoomNumber)</th>
+                <th>@Html.DisplayNameFor(model => model.RoomType)</th>
+                <th>@Html.DisplayNameFor(model => model.FloorNumber)</th>
+                <th>@Html.DisplayNameFor(model => model.ViewType)</th>
+                <th>@Html.DisplayNameFor(model => model.Status)</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@Html.DisplayFor(modelItem => item.RoomNumber)</strong></td>
+                        <td>@item.RoomType?.TypeName</td>
+                        <td>@Html.DisplayFor(modelItem => item.FloorNumber)</td>
+                        <td>@(string.IsNullOrEmpty(item.ViewType) ? "-" : item.ViewType)</td>
+                        <td>
+                            @{
+                                string badgeClass = item.Status switch
+                                {
+                                    RoomStatus.Available => "bg-success",
+                                    RoomStatus.Occupied => "bg-danger",
+                                    RoomStatus.Cleaning => "bg-warning text-dark",
+                                    RoomStatus.Maintenance => "bg-secondary",
+                                    _ => "bg-info"
+                                };
+                            }
+                            <span class="badge @badgeClass">@Html.DisplayFor(modelItem => item.Status)</span>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.RoomId" class="btn btn-sm btn-info" title="Chi tiết"><i class="bi bi-info-circle-fill"></i></a>
+
+                            @if (ViewBag.IsAdmin == true || ViewBag.IsManager == true)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.RoomId" class="btn btn-sm btn-warning" title="Sửa"><i class="bi bi-pencil-square"></i></a>
+                            }
+
+                            @if (ViewBag.IsAdmin == true)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.RoomId" class="btn btn-sm btn-danger" title="Xóa"><i class="bi bi-trash-fill"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Không tìm thấy phòng nào phù hợp với điều kiện lọc.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

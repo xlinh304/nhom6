@@ -1,0 +1,39 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model nhom6.Models.RoomType
+
+@{
+    ViewData["Title"] = "Xác nhận Xóa Loại Phòng";
+}
+
+<h2 class="text-danger">Xác nhận Xóa</h2>
+
+<h4 class="alert alert-warning">Bạn có chắc chắn muốn xóa loại phòng **"@Model.TypeName"** không? (Chỉ Admin mới có quyền)</h4>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TypeName)</dt>
+        <dd class="col-sm-9"><strong>@Html.DisplayFor(model => model.TypeName)</strong></dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.BasePrice)</dt>
+        <dd class="col-sm-9">@Model.BasePrice.ToString("N0") VNĐ</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Capacity)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Capacity) người</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="RoomTypeId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Xóa Bỏ Loại Phòng
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Hủy và Quay Lại
+        </a>
+    </form>
+</div>

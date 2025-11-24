@@ -1,8 +1,370 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model nhom6.ViewModels.BookingSearchViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    Layout = "_CustomerLayout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- Hero Section -->
+<section class="hero-section position-relative">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="container text-center text-white">
+            <h1 class="display-3 fw-bold mb-4 animate-fade-in">Chào Mừng Đến Với Khách Sạn</h1>
+            <p class="lead mb-5 animate-fade-in-delay">Trải nghiệm nghỉ dưỡng sang trọng, đẳng cấp 5 sao</p>
+
+            <!-- Quick Search Form -->
+            <div class="search-card mx-auto animate-slide-up">
+                <form asp-action="QuickSearch" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label text-start d-block">Ngày nhận phòng</label>
+                            <input asp-for="CheckInDate" type="date" class="form-control form-control-lg" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-start d-block">Ngày trả phòng</label>
+                            <input asp-for="CheckOutDate" type="date" class="form-control form-control-lg" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-start d-block">Số khách</label>
+                            <select asp-for="NumberOfGuests" class="form-select form-select-lg">
+                                <option value="1">1 người</option>
+                                <option value="2" selected>2 người</option>
+                                <option value="3">3 người</option>
+                                <option value="4">4 người</option>
+                                <option value="5">5+ người</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-search me-2"></i>Tìm phòng
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Room Types Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Các Loại Phòng</h2>
+            <p class="text-muted">Chọn phòng phù hợp với nhu cầu của bạn</p>
+        </div>
+
+        <div class="row g-4">
+            @if (ViewBag.RoomTypes != null)
+            {
+                @foreach (var roomType in ViewBag.RoomTypes)
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card room-card h-100 border-0 shadow-sm">
+                            <div class="room-image">
+                                <img src="/images/@(roomType.RoomTypeId + 1).jpg"
+                                     class="card-img-top"
+                                     alt="@roomType.TypeName"
+                                     onerror="this.src='/images/room-placeholder.jpg'" />
+                                <div class="room-badge">
+                                    @roomType.Capacity <i class="bi bi-people"></i>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">@roomType.TypeName</h5>
+                                <p class="card-text text-muted small">
+                                    @(roomType.Description?.Substring(0, Math.Min(80, roomType.Description.Length ?? 0)))...
+                                </p>
+                                <ul class="list-unstyled small mb-3">
+                                    <li><i class="bi bi-check-circle text-warning me-1"></i> @roomType.RoomSize m²</li>
+                                    <li><i class="bi bi-check-circle text-warning me-1"></i> @roomType.BedType</li>
+                                    <li><i class="bi bi-check-circle text-warning me-1"></i> WiFi miễn phí</li>
+                                </ul>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="h4 text-gold mb-0">@roomType.BasePrice.ToString("N0")</span>
+                                        <small class="text-muted">/ đêm</small>
+                                    </div>
+                                    <a asp-controller="Rooms" asp-action="Details" asp-route-id="@roomType.RoomTypeId"
+                                       class="btn btn-outline-gold btn-sm">
+                                        Chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Tại Sao Chọn Chúng Tôi</h2>
+            <p class="text-muted">Những lý do khiến khách hàng tin tưởng</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-check text-gold"></i>
+                </div>
+                <h5 class="mt-3">An Toàn</h5>
+                <p class="text-muted">Thanh toán bảo mật 100%</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-star text-warning"></i>
+                </div>
+                <h5 class="mt-3">Chất Lượng</h5>
+                <p class="text-muted">Dịch vụ 5 sao</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-headset text-gold"></i>
+                </div>
+                <h5 class="mt-3">Hỗ Trợ 24/7</h5>
+                <p class="text-muted">Luôn sẵn sàng phục vụ</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="feature-icon">
+                    <i class="bi bi-tags text-warning"></i>
+                </div>
+                <h5 class="mt-3">Giá Tốt</h5>
+                <p class="text-muted">Cam kết giá tốt nhất</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="cta-section text-center text-white py-5">
+    <div class="container">
+        <h2 class="display-4 fw-bold mb-3">Sẵn Sàng Đặt Phòng?</h2>
+        <p class="lead mb-4">Trải nghiệm kỳ nghỉ tuyệt vời cùng chúng tôi</p>
+        <a asp-controller="Rooms" asp-action="Index" class="btn btn-gold btn-lg px-5">
+            <i class="bi bi-calendar-check me-2"></i>Đặt phòng ngay
+        </a>
+    </div>
+</section>
+
+<style>
+    /* ===== COLOR VARIABLES ===== */
+    :root {
+        --dark-primary: #1f2937;
+        --dark-secondary: #111827;
+        --gold-primary: #f59e0b;
+        --gold-secondary: #fbbf24;
+    }
+
+    /* Hero Section - Dark & Elegant */
+    .hero-section {
+        background: linear-gradient(rgba(17, 24, 39, 0.85), rgba(31, 41, 55, 0.85)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200') center/cover;
+        min-height: 600px;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        padding: 4rem 0;
+    }
+
+    .search-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        max-width: 900px;
+        border-top: 4px solid var(--gold-primary);
+    }
+
+    /* Animations */
+    .animate-fade-in {
+        animation: fadeIn 1s ease-in;
+    }
+
+    .animate-fade-in-delay {
+        animation: fadeIn 1s ease-in 0.3s backwards;
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.8s ease-out 0.5s backwards;
+    }
+
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+    }
+
+    @@keyframes slideUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* Room Cards */
+    .room-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        overflow: hidden;
+        border-radius: 15px;
+    }
+
+        .room-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.3) !important;
+        }
+
+    .room-image {
+        position: relative;
+        overflow: hidden;
+        height: 200px;
+    }
+
+        .room-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+    .room-card:hover .room-image img {
+        transform: scale(1.1);
+    }
+
+    .room-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: linear-gradient(135deg, var(--gold-primary), var(--gold-secondary));
+        color: var(--dark-primary);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Text Colors */
+    .text-gold {
+        color: var(--gold-primary) !important;
+    }
+
+    /* Features */
+    .feature-icon i {
+        font-size: 3.5rem;
+        transition: transform 0.3s;
+    }
+
+    .feature-icon:hover i {
+        transform: scale(1.1);
+    }
+
+    /* CTA Section - Dark with Gold Accents */
+    .cta-section {
+        background: linear-gradient(135deg, var(--dark-secondary) 0%, var(--dark-primary) 100%);
+        position: relative;
+    }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-primary), var(--gold-secondary), var(--gold-primary));
+        }
+
+    /* Buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, var(--dark-primary) 0%, var(--dark-secondary) 100%);
+        border: 2px solid var(--gold-primary);
+        color: white;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-secondary) 100%);
+            border-color: var(--gold-primary);
+            color: var(--dark-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+    .btn-outline-gold {
+        border: 2px solid var(--gold-primary);
+        color: var(--gold-primary);
+        background: transparent;
+        transition: all 0.3s;
+    }
+
+        .btn-outline-gold:hover {
+            background: var(--gold-primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .btn-gold {
+        background: linear-gradient(135deg, var(--gold-primary), var(--gold-secondary));
+        border: none;
+        color: var(--dark-primary);
+        font-weight: 700;
+        transition: all 0.3s;
+    }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, var(--gold-secondary), var(--gold-primary));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.5);
+        }
+
+    /* Form Styling */
+    .form-control-lg, .form-select-lg {
+        border-radius: 10px;
+        border: 2px solid #e5e7eb;
+        transition: all 0.3s;
+    }
+
+        .form-control-lg:focus, .form-select-lg:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.25);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        // Set minimum date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            var today = new Date().toISOString().split('T')[0];
+            document.querySelector('input[name="CheckInDate"]').setAttribute('min', today);
+            document.querySelector('input[name="CheckOutDate"]').setAttribute('min', today);
+        });
+    </script>
+}

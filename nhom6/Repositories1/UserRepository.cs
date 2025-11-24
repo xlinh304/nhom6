@@ -94,5 +94,16 @@ namespace nhom6.Repositories1
                 await SaveChangesAsync();
             }
         }
+        public async Task DeleteAsync(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+
+            if (user != null)
+            {
+                _context.Users.Remove(user);
+                await _context.SaveChangesAsync();
+            }
+        }
+
     }
 }

@@ -1,0 +1,288 @@
+﻿@model IEnumerable<nhom6.Models.Booking>
+@using nhom6.Models
+@{
+    ViewData["Title"] = "Quản lý đặt phòng";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-journal-bookmark"></i> Quản lý đặt phòng
+        </h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Tạo Đặt Phòng Mới
+        </a>
+    </div>
+
+    <!-- BỘ LỌC -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-funnel"></i> Trạng thái
+                    </label>
+                    <select name="status" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        @foreach (BookingStatus s in Enum.GetValues(typeof(BookingStatus)))
+                        {
+                            <option value="@s" selected="@(ViewBag.SelectedStatus == s)">
+                                @GetStatusText(s)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-calendar"></i> Từ ngày
+                    </label>
+                    <input type="date"
+                           name="startDate"
+                           class="form-control"
+                           value="@ViewBag.StartDate?.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Đến ngày</label>
+                    <input type="date"
+                           name="endDate"
+                           class="form-control"
+                           value="@ViewBag.EndDate?.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-search"></i> Lọc
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- THÔNG BÁO -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- BẢNG DANH SÁCH -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle fs-1"></i>
+                    <p class="mt-2">Không có đặt phòng nào</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="60px">ID</th>
+                                <th>Khách hàng</th>
+                                <th>Phòng</th>
+                                <th>Loại phòng</th>
+                                <th>Ngày nhận</th>
+                                <th>Ngày trả</th>
+                                <th width="100px">Số đêm</th>
+                                <th>Trạng thái</th>
+                                <th>Tổng tiền</th>
+                                <th width="200px">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var booking in Model)
+                            {
+                                <tr>
+                                    <td class="text-center fw-bold">#@booking.BookingId</td>
+
+                                    <td>
+                                        <i class="bi bi-person-circle"></i>
+                                        @booking.Customer?.FullName
+                                        <br />
+                                        <small class="text-muted">
+                                            <i class="bi bi-telephone"></i> @booking.Customer?.Phone
+                                        </small>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="badge bg-info">@booking.Room?.RoomNumber</span>
+                                    </td>
+
+                                    <td>@booking.Room?.RoomType?.TypeName</td>
+
+                                    <td>
+                                        <i class="bi bi-calendar-check"></i>
+                                        @booking.CheckInDate.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        <i class="bi bi-calendar-x"></i>
+                                        @booking.CheckOutDate.ToString("dd/MM/yyyy")
+                                    </td>
+                                    @{
+                                        var numberOfNights = (booking.CheckOutDate - booking.CheckInDate).Days;
+                                    }
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary">
+                                            @numberOfNights đêm
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-@GetStatusColor(booking.Status)">
+                                            @GetStatusText(booking.Status)
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <strong class="text-danger">
+                                            @booking.TotalPrice.ToString("N0") đ
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a asp-action="Details"
+                                               asp-route-id="@booking.BookingId"
+                                               class="btn btn-info"
+                                               title="Chi tiết">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            @if (booking.Status != BookingStatus.CheckedOut && booking.Status != BookingStatus.Cancelled)
+                                            {
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@booking.BookingId"
+                                                   class="btn btn-warning"
+                                                   title="Sửa">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            }
+
+                                            <button type="button"
+                                                    class="btn btn-danger delete-btn"
+                                                    data-id="@booking.BookingId"
+                                                    title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-3 text-muted">
+                    <i class="bi bi-info-circle"></i>
+                    Tổng số: <strong>@Model.Count()</strong> đặt phòng
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Xóa booking
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const bookingId = this.dataset.id;
+
+                if (!confirm(`Bạn có chắc muốn xóa đặt phòng #${bookingId}?`)) {
+                    return;
+                }
+
+                try {
+                    const formData = new FormData();
+                    formData.append('__RequestVerificationToken',
+                        document.querySelector('input[name="__RequestVerificationToken"]')?.value || '');
+
+                    const response = await fetch(`@Url.Action("Delete")?id=${bookingId}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert(result.message);
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('Đã xảy ra lỗi. Vui lòng thử lại.');
+                    console.error(error);
+                }
+            });
+        });
+    </script>
+}
+
+@functions {
+    string GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => "warning",
+            BookingStatus.Confirmed => "success",
+            BookingStatus.Deposited => "info",
+            BookingStatus.CheckedIn => "primary",
+            BookingStatus.CheckedOut => "secondary",
+            BookingStatus.Cancelled => "danger",
+            _ => "light"
+        };
+    }
+
+    string GetStatusText(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => "Chờ xác nhận",
+            BookingStatus.Confirmed => "Đã xác nhận",
+            BookingStatus.Deposited => "Đã đặt cọc",
+            BookingStatus.CheckedIn => "Đã nhận phòng",
+            BookingStatus.CheckedOut => "Đã trả phòng",
+            BookingStatus.Cancelled => "Đã hủy",
+            _ => status.ToString()
+        };
+    }
+}
+
+<style>
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+</style>

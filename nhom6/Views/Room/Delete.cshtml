@@ -1,0 +1,49 @@
+﻿@model nhom6.Models.Room
+
+@{
+    ViewData["Title"] = $"Xác Nhận Xóa Phòng {Model.RoomNumber}";
+}
+
+<h2 class="mb-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i> Xác Nhận Xóa</h2>
+<hr />
+
+<h4 class="mb-3">Bạn có chắc chắn muốn xóa phòng **@Model.RoomNumber** không?</h4>
+<p class="text-danger">Hành động này không thể hoàn tác.</p>
+
+@if (Model.Status == nhom6.Models.RoomStatus.Occupied)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-circle-fill me-1"></i> **Lưu ý:** Phòng đang có khách ở, bạn không thể xóa phòng này.
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.RoomNumber)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.RoomNumber)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FloorNumber)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.FloorNumber)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.RoomType)</dt>
+            <dd class="col-sm-9">@Model.RoomType?.TypeName</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Status)</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-danger fs-6">@Html.DisplayFor(model => model.Status)</span>
+            </dd>
+        </dl>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="RoomId" />
+            <div class="mt-4">
+                @if (Model.Status != nhom6.Models.RoomStatus.Occupied)
+                {
+                    <button type="submit" class="btn btn-danger me-2"><i class="bi bi-trash-fill me-1"></i> Xóa Bỏ</button>
+                }
+                <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-x-circle me-1"></i> Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

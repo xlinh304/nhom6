@@ -1,0 +1,56 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model nhom6.Models.RoomType
+
+@{
+    ViewData["Title"] = $"Chi tiết Loại Phòng: {Model.TypeName}";
+}
+
+<h2>Chi tiết Loại Phòng</h2>
+
+<div class="card shadow">
+    <div class="card-header bg-info text-white">
+        <h4 class="m-0">@Model.TypeName</h4>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.BasePrice)</dt>
+            <dd class="col-sm-9"><strong>@Model.BasePrice.ToString("N0") VNĐ</strong></dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Capacity)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.Capacity) người</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.RoomSize)</dt>
+            <dd class="col-sm-9">@(Model.RoomSize.HasValue ? $"{Model.RoomSize.Value.ToString("N2")} m²" : "-")</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.BedType)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.BedType)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IsActive)</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Đang hoạt động</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Ngừng hoạt động</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Amenities)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.Amenities)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.CreatedAt)</dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <a asp-action="Edit" asp-route-id="@Model.RoomTypeId" class="btn btn-warning"><i class="fas fa-edit"></i> Chỉnh Sửa</a>
+        <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Quay Lại Danh Sách</a>
+    </div>
+</div>

@@ -34,15 +34,7 @@ namespace nhom6.Models
         // COMPUTED PROPERTY - Tính toán trong C#, không lưu database
         [Display(Name = "Số đêm")]
         [NotMapped] // Không tạo cột trong database
-        public int NumberOfNights
-        {
-            get
-            {
-                if (CheckOutDate > CheckInDate)
-                    return (CheckOutDate - CheckInDate).Days;
-                return 0;
-            }
-        }
+        public int NumberOfNights { get; set; }
 
         [Required]
         [Column(TypeName = "decimal(18,2)")]
@@ -98,10 +90,10 @@ namespace nhom6.Models
 
         // Navigation Properties
         [ForeignKey("CustomerId")]
-        public virtual Customer Customer { get; set; }
+        public virtual Customer? Customer { get; set; }
 
         [ForeignKey("RoomId")]
-        public virtual Room Room { get; set; }
+        public virtual Room? Room { get; set; }
 
         [ForeignKey("CreatedByUserId")]
         public virtual User? CreatedByUser { get; set; }

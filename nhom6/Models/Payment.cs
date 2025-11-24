@@ -49,7 +49,7 @@ namespace nhom6.Models
 
         // Navigation Properties
         [ForeignKey("BookingId")]
-        public virtual Booking Booking { get; set; }
+        public virtual Booking? Booking { get; set; }
 
         [ForeignKey("ReceivedByUserId")]
         public virtual User? ReceivedByUser { get; set; }

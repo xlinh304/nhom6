@@ -1,0 +1,66 @@
+﻿@model IEnumerable<nhom6.Models.RoomType>
+
+@{
+    ViewData["Title"] = "Quản lý Loại Phòng";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0">Danh Sách Loại Phòng</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Tạo Mới
+    </a>
+</div>
+
+@* Thông báo từ Controller *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+
+<table class="table table-bordered table-hover">
+    <thead class="thead-dark">
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.TypeName)</th>
+            <th>@Html.DisplayNameFor(model => model.Capacity)</th>
+            <th>@Html.DisplayNameFor(model => model.BasePrice)</th>
+            <th>@Html.DisplayNameFor(model => model.RoomSize)</th>
+            <th>@Html.DisplayNameFor(model => model.IsActive)</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                @* Sửa lỗi 2: Dữ liệu bị lệch cột *@
+                <td><strong>@Html.DisplayFor(modelItem => item.TypeName)</strong></td>
+                <td>@Html.DisplayFor(modelItem => item.Capacity) người</td>
+                <td>@item.BasePrice.ToString("N0") VNĐ</td>
+
+                @* Sửa lỗi 3: Chỉ giữ lại một lần hiển thị RoomSize với cú pháp chính xác *@
+                <td>@(item.RoomSize.HasValue ? $"{item.RoomSize.Value.ToString("N0")} m²" : "-")</td>
+
+                <td>
+                    @if (item.IsActive)
+                    {
+                        <span class="badge bg-success">Đang bán</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Ngừng bán</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.RoomTypeId" class="btn btn-sm btn-warning" title="Sửa"><i class="fas fa-edit"></i></a>
+                    <a asp-action="Details" asp-route-id="@item.RoomTypeId" class="btn btn-sm btn-info" title="Chi tiết"><i class="fas fa-info-circle"></i></a>
+                    <a asp-action="Delete" asp-route-id="@item.RoomTypeId" class="btn btn-sm btn-danger" title="Xóa"><i class="fas fa-trash"></i></a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

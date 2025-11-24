@@ -1,0 +1,371 @@
+﻿@model nhom6.Models.Booking
+@using nhom6.Models
+@{
+    ViewData["Title"] = $"Chi Tiết Đặt Phòng #{Model.BookingId}";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-file-text"></i> Chi Tiết Đặt Phòng #@Model.BookingId
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- THÔNG TIN CHÍNH -->
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Thông Tin Đặt Phòng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Trạng thái</h6>
+                            <h4>
+                                <span class="badge bg-@GetStatusColor(Model.Status)">
+                                    @GetStatusText(Model.Status)
+                                </span>
+                            </h4>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Ngày đặt</h6>
+                            <p class="fw-bold">@Model.BookingDate.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">
+                                <i class="bi bi-calendar-check"></i> Ngày nhận phòng
+                            </h6>
+                            <p class="fs-5 fw-bold text-success">
+                                @Model.CheckInDate.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">
+                                <i class="bi bi-calendar-x"></i> Ngày trả phòng
+                            </h6>
+                            <p class="fs-5 fw-bold text-danger">
+                                @Model.CheckOutDate.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-moon-stars"></i>
+                        <strong>Số đêm:</strong> @Model.NumberOfNights đêm
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Phòng</h6>
+                            <p class="fs-4 fw-bold text-primary">
+                                <i class="bi bi-door-open"></i> @Model.Room?.RoomNumber
+                            </p>
+                            <small class="text-muted">@Model.Room?.RoomType?.TypeName</small>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Số khách</h6>
+                            <p class="fs-5 fw-bold">
+                                <i class="bi bi-people-fill"></i> @Model.NumberOfGuests người
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.SpecialRequests))
+                    {
+                        <div class="mb-3">
+                            <h6 class="text-muted">Yêu cầu đặc biệt</h6>
+                            <div class="alert alert-warning">
+                                <i class="bi bi-star"></i> @Model.SpecialRequests
+                            </div>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- THÔNG TIN THANH TOÁN -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h6 class="text-muted mb-3">Chi Tiết Thanh Toán</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Tổng tiền:</strong></td>
+                                    <td class="text-end">
+                                        <span class="fs-4 fw-bold text-danger">
+                                            @Model.TotalPrice.ToString("N0") đ
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Đã đặt cọc:</strong></td>
+                                    <td class="text-end">
+                                        <span class="text-success fw-bold">
+                                            @Model.DepositAmount.ToString("N0") đ
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td><strong>Còn phải trả:</strong></td>
+                                    <td class="text-end">
+                                        <span class="fs-5 fw-bold text-danger">
+                                            @Model.RemainingAmount.ToString("N0") đ
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LỊCH SỬ THANH TOÁN -->
+            @if (Model.Payments != null && Model.Payments.Any())
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cash-coin"></i> Lịch Sử Thanh Toán
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Ngày</th>
+                                        <th>Số tiền</th>
+                                        <th>Phương thức</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var payment in Model.Payments)
+                                    {
+                                        <tr>
+                                            <td>@payment.PaymentDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td class="fw-bold text-success">@payment.Amount.ToString("N0") đ</td>
+                                            <td>@payment.PaymentMethod</td>
+                                            <td>
+                                                <span class="badge bg-@(payment.Status == PaymentStatus.Completed ? "success" : "warning")">
+                                                    @payment.Status
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="col-md-4">
+            <!-- THÔNG TIN KHÁCH HÀNG -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle"></i> Thông Tin Khách Hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary">@Model.Customer?.FullName</h5>
+
+                    <div class="mb-2">
+                        <i class="bi bi-telephone-fill text-success"></i>
+                        <strong>SĐT:</strong> @Model.Customer?.Phone
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Customer?.Email))
+                    {
+                        <div class="mb-2">
+                            <i class="bi bi-envelope-fill text-primary"></i>
+                            <strong>Email:</strong> @Model.Customer?.Email
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Customer?.IdentityCard))
+                    {
+                        <div class="mb-2">
+                            <i class="bi bi-card-text"></i>
+                            <strong>CMND:</strong> @Model.Customer?.IdentityCard
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Customer?.Address))
+                    {
+                        <div class="mb-2">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            <strong>Địa chỉ:</strong> @Model.Customer?.Address
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- HÀNH ĐỘNG -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear-fill"></i> Hành Động
+                    </h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+
+                    <!-- NÚT XÁC NHẬN - Hiển thị khi status = Pending -->
+                    @if (Model.Status == BookingStatus.Pending)
+                    {
+                        <form asp-action="Confirm" asp-route-id="@Model.BookingId" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success w-100"
+                                    onclick="return confirm('Xác nhận đặt phòng này?')">
+                                <i class="bi bi-check-circle"></i> Xác Nhận Đặt Phòng
+                            </button>
+                        </form>
+                    }
+
+                    <!-- NÚT CHECK-IN - Hiển thị khi status = Confirmed hoặc Deposited -->
+                    @if (Model.Status == BookingStatus.Confirmed || Model.Status == BookingStatus.Deposited)
+                    {
+                        <form asp-action="CheckIn" asp-route-id="@Model.BookingId" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary w-100"
+                                    onclick="return confirm('Xác nhận Check-In cho khách?')">
+                                <i class="bi bi-box-arrow-in-right"></i> Check-In
+                            </button>
+                        </form>
+                    }
+
+                    <!-- NÚT CHECK-OUT - Hiển thị khi status = CheckedIn -->
+                    @if (Model.Status == BookingStatus.CheckedIn)
+                    {
+                        <form asp-action="CheckOut" asp-route-id="@Model.BookingId" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-info w-100"
+                                    onclick="return confirm('Xác nhận Check-Out?')">
+                                <i class="bi bi-box-arrow-right"></i> Check-Out
+                            </button>
+                        </form>
+                    }
+
+                    <!-- NÚT CHỈNH SỬA - Không hiển thị khi đã CheckedOut hoặc Cancelled -->
+                    @if (Model.Status != BookingStatus.CheckedOut && Model.Status != BookingStatus.Cancelled)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.BookingId" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Chỉnh Sửa
+                        </a>
+                    }
+
+                    <!-- NÚT HỦY - Không hiển thị khi đã CheckedIn, CheckedOut hoặc Cancelled -->
+                    @if (Model.Status != BookingStatus.CheckedIn &&
+                                        Model.Status != BookingStatus.CheckedOut &&
+                                        Model.Status != BookingStatus.Cancelled)
+                    {
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                            <i class="bi bi-x-circle"></i> Hủy Đặt Phòng
+                        </button>
+                    }
+
+                    <!-- NÚT THÊM THANH TOÁN -->
+                    @if (Model.Status != BookingStatus.Cancelled && Model.Status != BookingStatus.CheckedOut)
+                    {
+                        <a asp-controller="Payment" asp-action="Create" asp-route-bookingId="@Model.BookingId"
+                           class="btn btn-outline-success">
+                            <i class="bi bi-cash-coin"></i> Thêm Thanh Toán
+                        </a>
+                    }
+
+                    <!-- HIỂN THỊ TRẠNG THÁI ĐÃ HOÀN THÀNH -->
+                    @if (Model.Status == BookingStatus.CheckedOut)
+                    {
+                        <div class="alert alert-success text-center mb-0">
+                            <i class="bi bi-check-circle-fill fs-3"></i>
+                            <p class="mb-0 mt-2"><strong>Đã hoàn thành</strong></p>
+                            <small>Check-out: @Model.CheckedOutAt?.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                    }
+
+                    @if (Model.Status == BookingStatus.Cancelled)
+                    {
+                        <div class="alert alert-danger text-center mb-0">
+                            <i class="bi bi-x-circle-fill fs-3"></i>
+                            <p class="mb-0 mt-2"><strong>Đã hủy</strong></p>
+                            <small>Lý do: @Model.CancellationReason</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Hủy Booking -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Hủy Đặt Phòng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Cancel" asp-route-id="@Model.BookingId" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Lý do hủy:</label>
+                        <textarea name="reason" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Bạn có chắc muốn hủy đặt phòng này?
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger">Xác Nhận Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => "warning",
+            BookingStatus.Confirmed => "success",
+            BookingStatus.Deposited => "info",
+            BookingStatus.CheckedIn => "primary",
+            BookingStatus.CheckedOut => "secondary",
+            BookingStatus.Cancelled => "danger",
+            _ => "light"
+        };
+    }
+
+    string GetStatusText(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => "Chờ xác nhận",
+            BookingStatus.Confirmed => "Đã xác nhận",
+            BookingStatus.Deposited => "Đã đặt cọc",
+            BookingStatus.CheckedIn => "Đã nhận phòng",
+            BookingStatus.CheckedOut => "Đã trả phòng",
+            BookingStatus.Cancelled => "Đã hủy",
+            _ => status.ToString()
+        };
+    }
+}

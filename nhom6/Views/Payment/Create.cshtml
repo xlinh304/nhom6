@@ -1,0 +1,263 @@
+﻿@model nhom6.Models.Payment
+@using nhom6.Models
+@{
+    ViewData["Title"] = "Thêm Thanh Toán";
+    var booking = ViewBag.Booking as Booking;
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-cash-coin"></i> Thêm Thanh Toán Mới
+        </h2>
+        @if (booking != null)
+        {
+            <a asp-controller="Booking" asp-action="Details" asp-route-id="@booking.BookingId"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại Booking #@booking.BookingId
+            </a>
+        }
+        else
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        }
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> Thông Tin Thanh Toán
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Chọn Booking -->
+                        <div class="mb-3">
+                            <label asp-for="BookingId" class="form-label fw-bold">
+                                <i class="bi bi-journal-bookmark"></i> Đơn Đặt Phòng <span class="text-danger">*</span>
+                            </label>
+                            @if (booking != null)
+                            {
+                                <input type="hidden" asp-for="BookingId" />
+                                <div class="form-control bg-light">
+                                    <strong>#@booking.BookingId</strong> - @booking.Customer?.FullName
+                                    - Phòng @booking.Room?.RoomNumber
+                                </div>
+                            }
+                            else
+                            {
+                                <select asp-for="BookingId" asp-items="@ViewBag.Bookings" class="form-select" required>
+                                    <option value="">-- Chọn đơn đặt phòng --</option>
+                                </select>
+                            }
+                            <span asp-validation-for="BookingId" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- Loại thanh toán -->
+                            <div class="col-md-6">
+                                <label asp-for="PaymentType" class="form-label fw-bold">
+                                    <i class="bi bi-tag"></i> Loại Thanh Toán <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="PaymentType" class="form-select" required>
+                                    @foreach (PaymentType t in Enum.GetValues(typeof(PaymentType)))
+                                    {
+                                        <option value="@t">@GetTypeText(t)</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="PaymentType" class="text-danger"></span>
+                            </div>
+
+                            <!-- Phương thức -->
+                            <div class="col-md-6">
+                                <label asp-for="PaymentMethod" class="form-label fw-bold">
+                                    <i class="bi bi-credit-card"></i> Phương Thức <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="PaymentMethod" class="form-select" required>
+                                    @foreach (PaymentMethod m in Enum.GetValues(typeof(PaymentMethod)))
+                                    {
+                                        <option value="@m">@GetMethodText(m)</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- Số tiền -->
+                            <div class="col-md-6">
+                                <label asp-for="Amount" class="form-label fw-bold">
+                                    <i class="bi bi-currency-dollar"></i> Số Tiền (VNĐ) <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Amount" type="number" class="form-control"
+                                       min="0" step="1000" required />
+                                <span asp-validation-for="Amount" class="text-danger"></span>
+                            </div>
+
+                            <!-- Trạng thái -->
+                            <div class="col-md-6">
+                                <label asp-for="Status" class="form-label fw-bold">
+                                    <i class="bi bi-flag"></i> Trạng Thái
+                                </label>
+                                <select asp-for="Status" class="form-select">
+                                    @foreach (PaymentStatus s in Enum.GetValues(typeof(PaymentStatus)))
+                                    {
+                                        <option value="@s" selected="@(s == PaymentStatus.Completed)">
+                                            @GetStatusText(s)
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Mã giao dịch -->
+                        <div class="mb-3">
+                            <label asp-for="TransactionId" class="form-label fw-bold">
+                                <i class="bi bi-upc-scan"></i> Mã Giao Dịch
+                            </label>
+                            <input asp-for="TransactionId" class="form-control"
+                                   placeholder="Tự động tạo nếu để trống" />
+                            <span asp-validation-for="TransactionId" class="text-danger"></span>
+                        </div>
+
+                        <!-- Người thanh toán -->
+                        <div class="mb-3">
+                            <label asp-for="PaidBy" class="form-label fw-bold">
+                                <i class="bi bi-person"></i> Người Thanh Toán
+                            </label>
+                            <input asp-for="PaidBy" class="form-control"
+                                   value="@booking?.Customer?.FullName"
+                                   placeholder="Tên người thanh toán" />
+                            <span asp-validation-for="PaidBy" class="text-danger"></span>
+                        </div>
+
+                        <!-- Ghi chú -->
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-bold">
+                                <i class="bi bi-chat-text"></i> Ghi Chú
+                            </label>
+                            <textarea asp-for="Notes" class="form-control" rows="2"
+                                      placeholder="Ghi chú thêm (nếu có)"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Xác Nhận Thanh Toán
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-lg"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="col-md-4">
+            @if (booking != null)
+            {
+                <!-- Thông tin Booking -->
+                <div class="card shadow-sm mb-4 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle"></i> Thông Tin Booking
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong>Khách hàng:</strong><br />
+                            @booking.Customer?.FullName
+                        </div>
+                        <div class="mb-2">
+                            <strong>Phòng:</strong><br />
+                            @booking.Room?.RoomNumber - @booking.Room?.RoomType?.TypeName
+                        </div>
+                        <div class="mb-2">
+                            <strong>Ngày:</strong><br />
+                            @booking.CheckInDate.ToString("dd/MM/yyyy") → @booking.CheckOutDate.ToString("dd/MM/yyyy")
+                        </div>
+                        <hr />
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <td>Tổng tiền:</td>
+                                <td class="text-end fw-bold">@booking.TotalPrice.ToString("N0") đ</td>
+                            </tr>
+                            <tr class="text-success">
+                                <td>Đã thanh toán:</td>
+                                <td class="text-end fw-bold">@ViewBag.TotalPaid?.ToString("N0") đ</td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td><strong>Còn lại:</strong></td>
+                                <td class="text-end fw-bold text-danger">@ViewBag.RemainingAmount?.ToString("N0") đ</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            <!-- Hướng dẫn -->
+            <div class="card shadow-sm border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightbulb"></i> Hướng Dẫn
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0 small">
+                        <li><strong>Đặt cọc:</strong> Khách trả trước một phần</li>
+                        <li><strong>Thanh toán đủ:</strong> Trả hết số tiền còn lại</li>
+                        <li><strong>Hoàn tiền:</strong> Trả lại tiền cho khách</li>
+                        <li><strong>Phạt:</strong> Thu thêm phí phạt</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+@functions {
+    string GetTypeText(PaymentType type) => type switch
+    {
+        PaymentType.Deposit => "Đặt cọc",
+        PaymentType.FullPayment => "Thanh toán đủ",
+        PaymentType.PartialPayment => "Thanh toán một phần",
+        PaymentType.Refund => "Hoàn tiền",
+        PaymentType.Penalty => "Phạt",
+        _ => type.ToString()
+    };
+
+    string GetMethodText(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Cash => "Tiền mặt",
+        PaymentMethod.CreditCard => "Thẻ tín dụng",
+        PaymentMethod.BankTransfer => "Chuyển khoản ngân hàng",
+        PaymentMethod.Momo => "Ví Momo",
+        PaymentMethod.VNPay => "VNPay",
+        _ => "Khác"
+    };
+
+    string GetStatusText(PaymentStatus status) => status switch
+    {
+        PaymentStatus.Pending => "Chờ xử lý",
+        PaymentStatus.Completed => "Đã thanh toán",
+        PaymentStatus.Failed => "Thất bại",
+        PaymentStatus.Refunded => "Đã hoàn tiền",
+        PaymentStatus.PartialRefund => "Hoàn một phần",
+        _ => status.ToString()
+    };
+}

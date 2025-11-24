@@ -1,0 +1,79 @@
+﻿@model nhom6.ViewModels.BookingSearchViewModel
+@{
+    ViewData["Title"] = "Tìm kiếm phòng";
+    Layout = "_CustomerLayout";
+}
+
+<h2 class="mb-4">🔍 Tìm kiếm phòng</h2>
+
+<!-- ===== FORM TÌM KIẾM LẠI ===== -->
+<form method="get" asp-action="Search" class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <label>Ngày nhận phòng</label>
+        <input type="date" name="checkIn" class="form-control" value="@Model.CheckInDate.ToString("yyyy-MM-dd")" />
+    </div>
+
+    <div class="col-md-3">
+        <label>Ngày trả phòng</label>
+        <input type="date" name="checkOut" class="form-control" value="@Model.CheckOutDate.ToString("yyyy-MM-dd")" />
+    </div>
+
+    <div class="col-md-2">
+        <label>Số khách</label>
+        <input type="number" name="guests" class="form-control" value="@Model.NumberOfGuests" min="1" />
+    </div>
+
+    <div class="col-md-2">
+        <label>Giá tối đa</label>
+        <input type="number" name="maxPrice" class="form-control" value="@Model.MaxPrice" min="0" />
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+    </div>
+</form>
+
+<hr />
+
+@if (Model.AvailableRoomTypes == null || !Model.AvailableRoomTypes.Any())
+{
+    <div class="alert alert-warning mt-3">
+        ❗ Không tìm thấy phòng phù hợp với yêu cầu của bạn.
+    </div>
+}
+else
+{
+    <h4 class="mb-3">Kết quả: @Model.AvailableRoomTypes.Count() phòng phù hợp</h4>
+
+    <div class="row g-4">
+
+        @foreach (var room in Model.AvailableRoomTypes)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                   
+                    <img src="@room.PrimaryImageUrl" class="card-img-top" style="height:220px;object-fit:cover" />
+
+                    <div class="card-body">
+                        <h5 class="fw-bold">@room.TypeName</h5>
+
+                        <p>@room.Description</p>
+
+                        <p class="text-primary fw-bold">
+                            @room.BasePrice.ToString("N0") đ / đêm
+                        </p>
+
+                        <a asp-controller="Rooms"
+                           asp-action="Details"
+                           asp-route-id="@room.RoomTypeId"
+                           class="btn btn-outline-primary w-100">
+                            Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+}
